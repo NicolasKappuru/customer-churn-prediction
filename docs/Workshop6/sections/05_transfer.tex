@@ -1,0 +1,305 @@
+\section{Medical Domain Transfer}
+\label{sec:transfer}
+
+\subsection{Transferability analysis of the W1--W5 components}
+
+Before writing code we listed every component of our churn system and asked whether it can work on ICU
+data without a semantic mismatch. Table~\ref{tab:transferability} gives the analysis and the decision
+for each component. We separate three levels of transfer:
+\begin{itemize}[noitemsep]
+    \item \textbf{Methodological:} procedures that do not depend on the meaning of the inputs (feature
+          templates, partitions, tuning, threshold selection, statistical tests).
+    \item \textbf{Architectural:} model classes and training code, re-trained from zero on the new data.
+    \item \textbf{Weights:} learned parameters copied from a KKBox checkpoint.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Transferability of the components developed in Workshops 1--5.}
+\label{tab:transferability}
+\begin{tabularx}{\textwidth}{lYlY}
+\toprule
+\textbf{W} & \textbf{Component} & \textbf{Level} & \textbf{Decision in W6} \\
+\midrule
+W1 & Aggregate features (last, min, max, mean, trend, count, recency) & Method & Reused per clinical series (276 features) \\
+W1 & LR / RF / XGBoost + Optuna on a validation log-loss & Architecture & Reused, re-tuned \\
+W1 & Threshold chosen on a held-out partition & Method & Reused for 5 clinical operating points \\
+W2 & GRU/LSTM classifier (2 $\times$ 64, BatchNorm, linear head) & Architecture & Reused unchanged \\
+W2 & Trained recurrent weights (KKBox) & Weights & Tested: frozen and fine-tuned (T1) \\
+W2 & First-layer input weights $W_{ih}$ & Weights & Not transferable: 14 vs.\ 112 channels with different meaning \\
+W2 & Behaviour forecaster (direct multi-horizon) & Architecture & Reused as self-supervised pretext task (T2) \\
+W2 & Bootstrap CI and DeLong test & Method & Reused \\
+W3 & Retention MDP and agents & Architecture & Not retrained: actions (offers) have no clinical equivalent without a simulator; discussed in Section~\ref{sec:deployment} \\
+W4 & AE / VAE trained on the negative class & Architecture & Reused: survivors only, death as anomaly \\
+W5 & WTimeGAN-TCN, per-class training & Architecture & Reused unchanged: generation of synthetic deaths \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Medical data handling and preprocessing}
+
+\paragraph{Partitions.} Sets A and B (8{,}000 stays) are split into \code{fit} (70\%), \code{stop} (15\%)
+and \code{tune} (15\%), stratified by outcome with seed 110. This is the same three-way protocol as in
+W2: \code{fit} trains, \code{stop} drives early stopping and hyperparameter search, and \code{tune}
+selects decision thresholds and calibration. Set C is the test set and is used once, at the end.
+Table~\ref{tab:cohorts} shows the partitions. Every statistic of the preprocessing (medians, means,
+standard deviations, imputation values) is estimated on \code{fit} only.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Partitions of the PhysioNet 2012 data.}
+\label{tab:cohorts}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Partition} & \textbf{Source} & \textbf{Stays} & \textbf{Deaths} & \textbf{Mortality} \\
+\midrule
+\code{fit}  & 70\% of A + B & 5{,}600 & 785 & 14.0\% \\
+\code{stop} & 15\% of A + B & 1{,}200 & 169 & 14.1\% \\
+\code{tune} & 15\% of A + B & 1{,}200 & 168 & 14.0\% \\
+\code{test} & Set C         & 4{,}000 & 585 & 14.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cleaning (the analogue of modality-specific preprocessing).} The raw files contain
+5{,}271{,}415 rows (\code{Time, Parameter, Value}). The script \code{src/medical_preprocessing.py}
+applies four steps. Each step is counted in \code{artifacts/eda/cleaning_report.json}:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Missing code.} The value $-1$ marks a missing descriptor. We found 6{,}963 such rows,
+          mostly \code{Height} (5{,}726) and \code{Weight} (1{,}001), and remove them.
+    \item \textbf{Unit errors.} Three pH values were stored without the decimal point (e.g.\ 735) and are
+          divided by 100. We also check for FiO$_2$ stored as a percentage and temperatures in Fahrenheit;
+          none were found in this release.
+    \item \textbf{Physiological ranges.} Values outside plausible ranges are set to missing, e.g.\ heart rate
+          outside 10--300 bpm, temperature below 25\,\textdegree{}C, pH outside 6.5--8.0, urine above
+          3{,}000 mL per measurement. Most removals are zero blood pressures from disconnected arterial
+          lines (1{,}927 systolic, 1{,}918 diastolic, 517 mean) and impossible temperatures (298).
+    \item \textbf{Blood pressure fusion.} Invasive (arterial line) and non-invasive (cuff) pressures measure
+          the same quantity with different devices. We merge them into one channel per pressure, keeping
+          the invasive value when both exist at the same minute. The presence of an arterial line is kept
+          implicitly through the measurement mask.
+\end{enumerate}
+After cleaning, 5{,}103{,}999 rows remain and the 37 raw series become 34.
+
+\paragraph{From events to an hourly tensor.} The irregular measurements are placed on a grid of 48
+hourly bins. Inside an hour we keep the last value, except for urine, which is a volume and is summed.
+For each of the 34 series the model receives three channels, as recommended for clinical RNNs with
+missing data~\cite{lipton2016,che2018}:
+\begin{itemize}[noitemsep]
+    \item \textbf{Value:} log-transformed for 14 right-skewed series (enzymes, creatinine, lactate,
+          urine, etc.), standardised with \code{fit} statistics, forward-filled, and set to the \code{fit}
+          median before the first measurement.
+    \item \textbf{Mask:} 1 if the series was measured in that hour.
+    \item \textbf{Recency:} hours since the last measurement, divided by 48 (1 = never measured).
+\end{itemize}
+Ten static channels are repeated at every hour: age and height (standardised, with missing flags),
+gender (with missing flag) and a one-hot ICU type. The result is a tensor of shape
+$(N, 48, 112)$. The mask and recency channels are the medical version of the \code{active} and
+\code{days_since_last} channels of the KKBox tensor.
+
+\paragraph{Aggregated features (W1 transfer).} For the tabular models each series is summarised by eight
+statistics: last, first, minimum, maximum, mean, trend (mean of hours 24--47 minus mean of hours 0--23),
+number of measurements and hours since the last measurement. These are exactly the recency, frequency
+and window-trend templates of Workshop~1. With the descriptors, the total number of measurements and the
+number of observed series, we obtain 276 features. Missing aggregates stay as \code{NaN} for XGBoost,
+which learns a default direction. For logistic regression and random forest we impute the median and add
+missing indicators.
+
+\paragraph{What the data say.} Figures~\ref{fig:eda_groups} and~\ref{fig:trajectories} summarise the exploratory
+analysis, done on \code{fit} only (the sampling pattern of each series is shown in Figure~\ref{fig:sampling}, Appendix~\ref{app:figures}). Mortality grows with age (9.6\% under 65, 23.5\% over 80) and
+differs strongly by ICU type (4.3\% in cardiac surgery recovery, 19.5\% in the medical ICU). Most
+importantly for our churn analogy, mortality rises with the \emph{number of measurements}: from 8.4\% in
+the first decile to 22.8\% in the last. Sicker patients are measured more often, just as more engaged
+customers generate more logs. The measurement process is therefore informative, but it reflects
+clinician behaviour, not only patient physiology~\cite{agniel2018}. This becomes important in
+Section~\ref{sec:interpretability}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{mortality_by_group.png}
+\caption{In-hospital mortality by age band, ICU type, sex and decile of the number of measurements
+(\code{fit} partition, 95\% Wilson intervals). The dotted line is the overall rate (14.0\%).}
+\label{fig:eda_groups}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{hourly_trajectories.png}
+\caption{Hourly trajectories (last known value; median and interquartile range) of six series for
+survivors and non-survivors. Non-survivors have a lower Glasgow Coma Scale throughout, higher BUN and
+lactate, and lower urine output. The separation is present from the first hours and changes slowly.}
+\label{fig:trajectories}
+\end{figure}
+
+
+\paragraph{Class imbalance.} Deaths are 14\% of the stays (6.1 survivors per death in \code{fit}). Following
+the statement, we test three strategies. The first is cost-sensitive learning: \code{pos_weight} =
+6.13 in the binary cross-entropy of the GRU and \code{scale_pos_weight} in XGBoost. The second is
+synthetic oversampling of the minority class with the W5 GAN. The third is no correction, with the
+threshold moved instead. Their effect is measured in Section~\ref{sec:ablations}.
+
+\paragraph{Medical-specific augmentation.} Generic augmentations from vision (flips, crops, colour
+changes) have no meaning for physiological records, and simple noise injection can create impossible
+values. The only augmentation we use is the class-conditional generation of complete synthetic stays.
+After generation, we rebuild every derived channel from the generated masks, so that each synthetic
+stay respects the structure of a real record (binary masks, consistent recency, a single ICU type).
+
+\subsection{Transfer strategies}
+
+The recurrent classifier of Workshop~2 is reused \emph{unchanged}: two stacked layers of 64 units,
+BatchNorm on the last hidden state and a linear head. Keeping the same shape is what makes the KKBox
+checkpoints loadable. The only incompatible tensor is the input matrix of the first layer,
+$W_{ih}^{(1)} \in \mathbb{R}^{3H \times 14}$ for the GRU, which becomes
+$\mathbb{R}^{3H \times 112}$. It is re-initialised. All other recurrent weights ($W_{hh}^{(1)}$, the
+biases and the full second layer) are copied. The BatchNorm running statistics are reset because they
+describe KKBox hidden states. Figure~\ref{fig:transfer_diagram} and Table~\ref{tab:arms} define the five
+strategies (arms).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, minimum height=1.0cm, minimum width=2.3cm, align=center, font=\small},
+    >=Stealth, node distance=0.5cm]
+  \node[box, fill=gray!10] (in) {ICU input\\$(B, 48, 112)$};
+  \node[box, fill=orange!25, right=of in] (wih) {$W_{ih}^{(1)}$\\new (112 ch.)};
+  \node[box, fill=blue!15, right=of wih] (whh) {$W_{hh}^{(1)}$, layer 2\\copied from KKBox};
+  \node[box, fill=green!15, right=of whh] (head) {BatchNorm\\+ linear head};
+  \node[box, fill=gray!10, right=of head] (out) {$P(\text{death})$};
+  \draw[->] (in) -- (wih);
+  \draw[->] (wih) -- (whh);
+  \draw[->] (whh) -- node[above, font=\scriptsize]{$h_{48}$} (head);
+  \draw[->] (head) -- (out);
+  \node[draw, dashed, rounded corners, fit=(wih)(whh), inner sep=6pt, label={[font=\scriptsize]below:GRU / LSTM encoder (W2 architecture, $2 \times 64$)}] {};
+\end{tikzpicture}
+\caption{Weight transfer from the KKBox W2 classifier. Orange: re-initialised; blue: copied from the KKBox
+checkpoint; green: trained. In T1-frozen the blue block is frozen; in T1-fine-tune it is unfrozen after a
+warm-up.}
+\label{fig:transfer_diagram}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Transfer arms. All share the architecture, optimiser (AdamW, gradient clipping 1.0), batch size
+(128), learning rate ($10^{-3}$), weight decay ($10^{-3}$) and early stopping on the \code{stop} log-loss
+(patience 5, at most 40 epochs).}
+\label{tab:arms}
+\begin{tabularx}{\textwidth}{lYYY}
+\toprule
+\textbf{Arm} & \textbf{Initialisation} & \textbf{Trained parameters} & \textbf{Question answered} \\
+\midrule
+T0 & Random & All & Baseline: training from scratch \\
+T0-frozen & Random & $W_{ih}^{(1)}$, BatchNorm, head & Control for T1-frozen: is a frozen \emph{random} recurrence as good? \\
+T1-frozen & KKBox (W2) & $W_{ih}^{(1)}$, BatchNorm, head & Feature reuse (freeze early layers, train the rest) \\
+T1-fine-tune & KKBox (W2) & Warm-up as T1-frozen (10 epochs), then all at lr/10 & Fine-tuning protocol of W2 \\
+T2 & In-domain forecaster (no labels) & All & Does in-domain self-supervised pretraining help? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The T0-frozen control is important. A frozen random recurrent network is an \emph{echo state
+network}~\cite{jaeger2001}: it can still produce useful features because only the readout is trained.
+Without this control, any gain of T1-frozen could be wrongly attributed to KKBox knowledge when it
+actually comes from the regularisation of training fewer parameters.
+
+The pretext task of T2 is the W2 forecaster moved to the medical domain. The encoder reads hours 0--35
+and a linear head predicts the 34 value channels of hours 36--47 at once (direct multi-horizon). The loss
+is a mean squared error computed only on cells with a real measurement (masked MSE). The task uses no
+labels and is trained on \code{fit}. On \code{stop}, the forecaster reaches a masked MSE of 0.458 against
+0.633 for carrying the last value forward, so it learns real dynamics. Its recurrent weights then
+initialise the classifier.
+
+\paragraph{Hyperparameters.} We fixed the architecture to the W2 configuration ($2 \times 64$) so that the
+KKBox weights fit, and searched only the optimiser on a grid of six learning rate and weight decay pairs
+with GRU T0 (seed 0), selected on the \code{stop} log-loss (\code{artifacts/sequence/hp_grid.csv}). The
+best pair was $10^{-3}$ / $10^{-3}$ (log-loss 0.312). Lower rates converged more slowly to worse values
+(0.346 at $10^{-4}$ after 40 epochs) and $3 \times 10^{-3}$ over-fitted earlier. The W1 models were tuned
+with Optuna on the same \code{stop} log-loss (15, 20 and 40 trials for LR, RF and XGBoost). Each sequence
+arm was trained with three seeds (0, 1, 2), and for each arm we keep the seed with the lowest \code{stop}
+log-loss, so the selection never looks at the test set.
+
+\subsection{Adaptation process and medical results}
+
+Figure~\ref{fig:learning_curves} shows the validation curves of the GRU arms. Training from scratch (T0)
+reaches its minimum at epoch 6 and then over-fits quickly: 5{,}600 stays are few for 60{,}000 parameters.
+The frozen arms over-fit less because only the input projection and the head learn. T1-frozen and
+T1-fine-tune share their first 10 epochs (same seed and warm-up). After unfreezing, the fine-tuned
+model gains very little. T2 settles on a plateau around 0.337, well above the minimum of T0 (0.312).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{learning_curves_gru_arms.png}
+\caption{Log-loss on \code{stop} per epoch for the GRU transfer arms (seed 0). T1-frozen (dashed) coincides
+with the warm-up of T1-fine-tune; the dotted line marks the unfreezing.}
+\label{fig:learning_curves}
+\end{figure}
+
+Table~\ref{tab:transfer_results} gives the test results over three seeds. The ranking is clear and
+answers the first question of the workshop:
+\begin{itemize}[noitemsep]
+    \item \textbf{Weight transfer from KKBox did not work.} T1-fine-tune reaches 0.862~$\pm$~0.004 AUROC and
+          T1-frozen 0.859~$\pm$~0.005, against 0.857~$\pm$~0.005 for T0. On the selected seeds, the
+          difference between T1-fine-tune and T0 is not significant (DeLong $\Delta = +0.004$,
+          $p = 0.31$). The frozen random control (T0-frozen) reaches 0.862~$\pm$~0.005 and is at least as
+          good as the frozen KKBox features. The small advantage of the frozen arms therefore comes from
+          freezing (fewer trained parameters, less over-fitting), not from churn knowledge. For the LSTM
+          the picture is the same (0.855 vs.\ 0.852).
+    \item \textbf{In-domain self-supervised pretraining (T2) failed.} It is the worst GRU arm
+          (0.848~$\pm$~0.011, DeLong $p = 0.005$ against T0). Predicting the next 12 hours of values mostly
+          teaches the encoder to copy slowly changing levels. Mortality depends on a few severe signals
+          (coma, renal failure) that the pretext task does not emphasise.
+    \item \textbf{Methodological and architectural transfer worked.} The W1 aggregate template with XGBoost
+          or logistic regression gives the best models (0.873 and 0.872 AUROC). The W2 architecture,
+          re-trained, gives 0.85--0.87. Both are at the level of published deep models for this dataset
+          (Table~\ref{tab:published}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Transfer strategies on test set C (mean $\pm$ standard deviation over three seeds). Event~1 is
+computed at the max-Event~1 threshold selected on \code{tune}; $H$ is the raw Hosmer--Lemeshow statistic.}
+\label{tab:transfer_results}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Cell} & \textbf{Arm} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Event 1} & \textbf{Brier} & \textbf{\code{stop} log-loss} \\
+\midrule
+GRU  & T0 (scratch)        & 0.857 $\pm$ 0.005 & 0.542 $\pm$ 0.008 & 0.506 $\pm$ 0.005 & 0.0953 & 0.317 \\
+GRU  & T0-frozen (random)  & \textbf{0.862 $\pm$ 0.005} & \textbf{0.548 $\pm$ 0.006} & \textbf{0.526 $\pm$ 0.006} & \textbf{0.0920} & \textbf{0.306} \\
+GRU  & T1-frozen (KKBox)   & 0.859 $\pm$ 0.005 & 0.529 $\pm$ 0.016 & 0.496 $\pm$ 0.011 & 0.0934 & 0.314 \\
+GRU  & T1-fine-tune (KKBox)& \textbf{0.862 $\pm$ 0.004} & 0.538 $\pm$ 0.013 & 0.508 $\pm$ 0.009 & 0.0925 & 0.313 \\
+GRU  & T2 (forecaster)     & 0.848 $\pm$ 0.011 & 0.535 $\pm$ 0.018 & 0.496 $\pm$ 0.017 & 0.0967 & 0.329 \\
+LSTM & T0 (scratch)        & 0.852 $\pm$ 0.004 & 0.536 $\pm$ 0.004 & 0.501 $\pm$ 0.019 & 0.0961 & 0.346 \\
+LSTM & T1-fine-tune (KKBox)& 0.855 $\pm$ 0.004 & 0.537 $\pm$ 0.016 & 0.501 $\pm$ 0.008 & 0.0942 & 0.318 \\
+\midrule
+\multicolumn{2}{l}{W1 XGBoost (3 seeds)} & 0.870 $\pm$ 0.002 & 0.555 $\pm$ 0.011 & 0.516 $\pm$ 0.019 & 0.0903 & 0.297 \\
+\multicolumn{2}{l}{W1 Logistic regression} & 0.872 & 0.553 & 0.526 & 0.0902 & 0.301 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Why the KKBox weights do not transfer.} Three reasons explain the negative result. First, the
+\emph{semantics} differ. In KKBox the hidden state accumulates listening and payment events that
+announce a renewal decision near the expiry date. In the ICU it must integrate the slow deterioration
+or recovery of organs. The temporal patterns that the gates learned (weekly listening cycles, payment
+spikes after expiry) have no physiological counterpart. Second, the \emph{time scale} differs: 90 daily
+steps against 48 hourly steps, with different sparsity (a customer listens on most days, a lactate is
+measured a few times). Third, the input layer, the only part that connects the recurrence to the
+meaning of the channels, cannot be transferred at all, so the copied recurrence receives inputs it has
+never seen. This agrees with Raghu et al.~\cite{raghu2019}: even within imaging, the benefit of
+pretraining shrinks when source and target differ, and much of it can be explained by weight scaling
+rather than learned features. Our T0-frozen control shows the same effect: a random recurrence with
+the right scale is as good as the trained one.
+
+\paragraph{Unsupervised and generative components.} The W4 autoencoders, trained on survivors only, give
+an AUROC of 0.685 (AE) and 0.689 (VAE) when the reconstruction error is used as the risk score.
+A logistic regression on the 16-dimensional AE latent code reaches 0.780 (Figure~\ref{fig:ae} in Appendix~\ref{app:figures}). This is
+the same pattern we saw in KKBox, where the anomaly score was weak (0.649) and the latent probe was strong
+(0.768). The death class is rarer here (14\% instead of 41\%), which helps the anomaly approach a
+little, but many deaths are not ``abnormal'' stays: they are moderately ill patients who later
+deteriorate. The W5 GAN is evaluated as an ablation in Section~\ref{sec:ablations}.
+

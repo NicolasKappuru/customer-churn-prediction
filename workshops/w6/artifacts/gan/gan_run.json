@@ -1,0 +1,19 @@
+{
+  "params": {
+    "module": "gru",
+    "hidden_dim": 28,
+    "num_layer": 3,
+    "batch_size": 128,
+    "iterations": 1500,
+    "joint_iterations": 1500,
+    "n_critic": 3,
+    "g_lr": 0.0016,
+    "d_lr": 6.4e-05,
+    "critic": "tcn",
+    "seed": 110,
+    "log_every": 50,
+    "device": "cpu"
+  },
+  "n_real_deaths": 785,
+  "seconds": 3285.289354324341
+}

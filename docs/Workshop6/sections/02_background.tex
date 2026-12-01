@@ -1,0 +1,101 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Medical data modalities}
+
+Medical AI works with several types of data. \emph{Imaging} modalities include radiography (X-ray),
+computed tomography (CT), magnetic resonance imaging (MRI), ultrasound and endoscopy. They produce
+high-resolution pixel arrays, and their preprocessing is specific to the modality: contrast stretching
+for X-ray, Hounsfield-unit windowing for CT, speckle reduction for ultrasound~\cite{esteva2019}.
+\emph{Physiological signals} (ECG, EEG, arterial pressure waveforms) are dense time series sampled at
+hundreds of hertz. \emph{Electronic health records} (EHR) contain demographics, diagnoses, vital signs
+charted by nurses, laboratory results and treatments. EHR time series are sparse and irregular: a heart
+rate may be charted every hour while albumin is measured once in two days~\cite{rajkomar2018}.
+
+Our dataset belongs to the third group. Its specific challenges replace the image-specific challenges
+of the statement:
+\begin{itemize}[noitemsep]
+    \item \textbf{Irregular sampling and missingness.} Measurements arrive at different times for each
+          variable and patient. The fact that a test was ordered carries information about the
+          clinician's concern~\cite{lipton2016,agniel2018}.
+    \item \textbf{Artefacts and unit errors.} Charted values include impossible numbers (a heart rate of
+          0, a temperature of $-17.8$\,\textdegree{}C, a pH stored without decimal point), which play the
+          role of image noise.
+    \item \textbf{Class imbalance.} Only 14.2\% of the stays end in death.
+    \item \textbf{Label definition.} ``In-hospital death'' ignores deaths after discharge, which, as we
+          show in Section~\ref{sec:failure_modes}, affects the evaluation of false positives.
+\end{itemize}
+
+\subsection{The PhysioNet/CinC Challenge 2012}
+
+The 2012 Challenge~\cite{silva2012} asked participants to predict in-hospital mortality from the first
+48 hours of adult ICU stays longer than 48 hours. The records come from MIMIC-II~\cite{saeed2011}, a
+single academic hospital in Boston. There are 12{,}000 stays, split into three sets of 4{,}000 (A, B and
+C), each with its own outcome file. A record has 6 descriptors at admission (\code{RecordID},
+\code{Age}, \code{Gender}, \code{Height}, \code{ICUType}, \code{Weight}) and up to 37 time series
+(Glasgow Coma Scale, heart rate, invasive and non-invasive blood pressure, temperature, urine output,
+blood gases, chemistry and haematology). The four ICU types are coronary care, cardiac surgery recovery,
+medical and surgical. The outcome file also includes the SAPS-I and SOFA scores, the length of stay and
+the survival time. The last two determine the label and are never used as inputs.
+
+The Challenge scored two events, and we reuse both:
+\begin{itemize}[noitemsep]
+    \item \textbf{Event 1:} $\min(\mathrm{Se}, \mathrm{PPV})$ of a binary prediction, which forces a model
+          to be good at detecting deaths and at not raising false alarms at the same time.
+    \item \textbf{Event 2:} a normalised Hosmer--Lemeshow statistic $H$~\cite{hosmer1980}, which measures
+          calibration over deciles of predicted risk (lower is better).
+\end{itemize}
+The best official scores were 0.531 (Event~1) and 12.82 (Event~2). We read these values from the
+\code{top-ten} files distributed with the data. The winning approaches combined Bayesian ensembles of
+simple models~\cite{johnson2012} or cascaded SVM and generalised linear models~\cite{citi2012}.
+
+\subsection{Clinical workflow and severity scores}
+
+In an ICU, physicians and nurses review vital signs continuously and laboratory results several times a
+day. Severity scores summarise the state of a patient in one number. SAPS-I~\cite{legall1984} combines
+age and 13 physiological variables from the first 24 hours (heart rate, systolic pressure, temperature,
+respiratory rate or ventilation, urine output, BUN, haematocrit, white cells, glucose, potassium, sodium,
+bicarbonate and Glasgow Coma Scale). SOFA~\cite{vincent1996} scores the dysfunction of six organ systems.
+These scores are the ``rule-based baselines'' of the medical domain, and they play the same role as the
+renewal rules in our KKBox baselines. In practice, a mortality model would sit in the same place as
+these scores: a risk number on the patient dashboard, reviewed at the morning round or when a nurse
+calls the physician. A systematic review found that ICU physicians' own predictions discriminate at
+least as well as scoring systems~\cite{sinuff2006}, so a useful model must add information to the
+clinician, not only to the score.
+
+\subsection{Machine learning for irregular clinical time series}
+
+Two families of models are used on this data. \emph{Aggregate models} summarise each variable with
+statistics such as last, minimum, maximum and mean, and train gradient boosting or logistic
+regression~\cite{johnson2012,harutyunyan2019}. \emph{Sequence models} read the time series directly.
+GRU-D~\cite{che2018} adds decay mechanisms for missing values to a GRU. SeFT~\cite{horn2020} treats the
+observations as a set. mTAND~\cite{shukla2021} uses attention over continuous time. Raindrop~\cite{zhang2022}
+models the variables as a graph, and ViTST~\cite{li2023} turns the series into images for a vision
+transformer. Lipton et al.~\cite{lipton2016} showed that giving an RNN explicit missingness indicators
+improves classification, a technique we adopt.
+
+\subsection{Transfer learning}
+
+Transfer learning reuses knowledge from a source task to improve a target task~\cite{pan2010}. In deep
+networks, the first layers learn general features and the last layers learn task-specific ones, so
+transferability decreases with the distance between tasks~\cite{yosinski2014}. In medical imaging,
+Raghu et al.~\cite{raghu2019} showed that ImageNet pretraining often brings less benefit than assumed.
+Much of the gain comes from the scale of the initial weights, not from the learned features. Our
+cross-domain transfer (from music subscriptions to ICU physiology) is a more extreme case: the input
+channels have different meanings, and only the recurrent dynamics can be shared.
+
+\subsection{Regulatory landscape}
+
+Software that analyses patient data to inform clinical decisions can be a medical device. The
+International Medical Device Regulators Forum defines \emph{Software as a Medical Device} (SaMD) and
+grades its risk by the seriousness of the condition and the significance of the information it
+provides~\cite{imdrf2014}. In the United States, the FDA clears or approves such software through the
+510(k) (substantial equivalence to a predicate), De Novo (new low-to-moderate-risk device) or premarket
+approval (PMA, high risk) pathways. Its clinical decision support guidance~\cite{fda2022cds} keeps
+software that analyses physiological signals or patterns under device regulation. For learning systems,
+the FDA proposed a total product life-cycle approach~\cite{fda2019,fda2021} and issued guidance on
+predetermined change control plans that describe in advance how a model will be retrained~\cite{fda2024pccp}.
+Privacy is governed by HIPAA in the United States~\cite{hipaa}, by the EU AI Act, which classifies AI
+medical devices as high risk~\cite{euaiact2024}, and in Colombia by Law 1581 of 2012 on personal data
+protection~\cite{ley1581} and by INVIMA under Decree 4725 of 2005 for medical devices~\cite{decreto4725}.
+Section~\ref{sec:deployment} applies this framework to our system.

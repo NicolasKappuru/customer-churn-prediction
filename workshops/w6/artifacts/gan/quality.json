@@ -1,0 +1,10 @@
+{
+  "frechet_synthetic_vs_real_deaths": 2.916734319346162,
+  "frechet_real_survivors_vs_real_deaths": 3.225211294525713,
+  "frechet_real_deaths_stop_vs_fit": 0.191243519965685,
+  "discriminative_score": 0.4242038216560511,
+  "mean_risk_real_deaths": 0.5104098916053772,
+  "mean_risk_synthetic_deaths": 0.23731635510921478,
+  "mask_rate_real": 0.22685696184635162,
+  "mask_rate_synthetic": 0.23196539282798767
+}

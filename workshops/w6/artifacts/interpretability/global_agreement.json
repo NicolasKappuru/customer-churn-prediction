@@ -1,0 +1,40 @@
+{
+  "xgb_top10_series": [
+    "GCS",
+    "Urine",
+    "BUN",
+    "HR",
+    "Temp",
+    "Glucose",
+    "Age",
+    "WBC",
+    "Weight",
+    "SysABP"
+  ],
+  "gru_top10_series": [
+    "GCS",
+    "MAP",
+    "Urine",
+    "SysABP",
+    "DiasABP",
+    "Temp",
+    "HR",
+    "Glucose",
+    "Weight",
+    "ICUType"
+  ],
+  "xgb_top10_in_SAPS_I": 9,
+  "spearman_xgb_vs_gru": 0.7671091523050428,
+  "xgb_share_by_kind": {
+    "descriptor": 0.06040000170469284,
+    "measurement process": 0.08839999884366989,
+    "physiological value": 0.8511999845504761
+  },
+  "gru_share_by_kind": {
+    "descriptor": 0.0786999985575676,
+    "measurement process": 0.5982999801635742,
+    "physiological value": 0.3230000138282776
+  },
+  "gru_ig_share_last_12h": 0.9200351238250732,
+  "gru_ig_share_first_12h": 0.007415127009153366
+}

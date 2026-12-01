@@ -1,0 +1,187 @@
+\section{Ablation Studies}
+\label{sec:ablations}
+
+The statement asks for 3--4 ablations that isolate the contribution of the transferred components. We ran
+four, each with three seeds per arm. Table~\ref{tab:ablations} reports means and standard deviations on set C,
+and Table~\ref{tab:delong} the paired DeLong tests on the selected seeds. With three seeds, differences in
+mean AUROC below about 0.005 are within the seed-to-seed variation.
+
+\begin{table}[H]
+\centering
+\caption{Ablations on test set C (mean $\pm$ std over three seeds; single-run models have no std).}
+\label{tab:ablations}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ablation} & \textbf{Arm} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Event 1} & \textbf{$H$ raw / Platt} \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{A1: domain transfer\\vs.\ from scratch}}
+ & GRU T0 (scratch)            & 0.857 $\pm$ 0.005 & 0.542 $\pm$ 0.008 & 0.506 $\pm$ 0.005 & 133.5 / 91.7 \\
+ & GRU T0-frozen (random)      & 0.862 $\pm$ 0.005 & 0.548 $\pm$ 0.006 & 0.526 $\pm$ 0.006 & 55.5 / 51.8 \\
+ & GRU T1-frozen (KKBox)       & 0.859 $\pm$ 0.005 & 0.529 $\pm$ 0.016 & 0.496 $\pm$ 0.011 & 39.8 / 34.4 \\
+ & GRU T1-fine-tune (KKBox)    & 0.862 $\pm$ 0.004 & 0.538 $\pm$ 0.013 & 0.508 $\pm$ 0.009 & 49.0 / 26.9 \\
+ & GRU T2 (forecaster)         & 0.848 $\pm$ 0.011 & 0.535 $\pm$ 0.018 & 0.496 $\pm$ 0.017 & 123.2 / 57.9 \\
+ & LSTM T0 (scratch)           & 0.852 $\pm$ 0.004 & 0.536 $\pm$ 0.004 & 0.501 $\pm$ 0.019 & 154.7 / 200.5 \\
+ & LSTM T1-fine-tune (KKBox)   & 0.855 $\pm$ 0.004 & 0.537 $\pm$ 0.016 & 0.501 $\pm$ 0.008 & 70.1 / 56.6 \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{A2: medical\\preprocessing}}
+ & GRU T0, medical input (112 ch.)  & 0.857 $\pm$ 0.005 & 0.542 $\pm$ 0.008 & 0.506 $\pm$ 0.005 & 133.5 / 91.7 \\
+ & GRU T0, naive input (47 ch.)     & 0.860 $\pm$ 0.002 & 0.548 $\pm$ 0.004 & 0.514 $\pm$ 0.016 & 61.6 / 52.1 \\
+ & XGBoost, medical features        & 0.870 $\pm$ 0.002 & 0.555 $\pm$ 0.011 & 0.516 $\pm$ 0.019 & 65.2 / 27.6 \\
+ & XGBoost, naive features          & 0.869 $\pm$ 0.002 & 0.554 $\pm$ 0.002 & 0.524 $\pm$ 0.005 & 70.1 / 26.1 \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{A3: class\\balancing}}
+ & GRU T0, no balancing             & 0.857 $\pm$ 0.005 & 0.542 $\pm$ 0.008 & 0.506 $\pm$ 0.005 & 133.5 / 91.7 \\
+ & GRU T0 + \code{pos_weight} 6.13 & 0.864 $\pm$ 0.006 & 0.543 $\pm$ 0.003 & 0.510 $\pm$ 0.010 & 1236.4 / 43.7 \\
+ & GRU T0 + 50\% synthetic deaths (W5)  & 0.859 $\pm$ 0.004 & 0.522 $\pm$ 0.012 & 0.501 $\pm$ 0.016 & 106.7 / 105.3 \\
+ & GRU T0 + 100\% synthetic deaths (W5) & 0.859 $\pm$ 0.004 & 0.511 $\pm$ 0.006 & 0.498 $\pm$ 0.016 & 108.6 / 103.9 \\
+ & GRU T0, synthetic deaths only (W5)   & 0.666 $\pm$ 0.021 & 0.292 $\pm$ 0.023 & 0.325 $\pm$ 0.020 & 711.6 / 105.2 \\
+ & XGBoost, no balancing                & 0.870 $\pm$ 0.002 & 0.555 $\pm$ 0.011 & 0.516 $\pm$ 0.019 & 65.2 / 27.6 \\
+ & XGBoost + \code{scale_pos_weight}  & 0.870 $\pm$ 0.001 & 0.568 $\pm$ 0.003 & 0.501 $\pm$ 0.027 & 191.6 / 26.5 \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{A4: input\\representation}}
+ & W1 aggregates + XGBoost             & 0.870 $\pm$ 0.002 & 0.555 $\pm$ 0.011 & 0.516 $\pm$ 0.019 & 65.2 / 27.6 \\
+ & W1 aggregates + logistic regression & 0.872 & 0.553 & 0.526 & 47.6 / 39.9 \\
+ & W2 hourly sequence + GRU            & 0.857 $\pm$ 0.005 & 0.542 $\pm$ 0.008 & 0.506 $\pm$ 0.005 & 133.5 / 91.7 \\
+ & W2 hourly sequence + LSTM           & 0.852 $\pm$ 0.004 & 0.536 $\pm$ 0.004 & 0.501 $\pm$ 0.019 & 154.7 / 200.5 \\
+ & W4 latent code (16 dims) + LR       & 0.780 & 0.387 & 0.386 & 46.9 / 55.1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Paired DeLong tests on set C (selected seed of each arm).}
+\label{tab:delong}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Comparison} & \textbf{$\Delta$AUROC} & \textbf{$z$} & \textbf{$p$} \\
+\midrule
+GRU T1-fine-tune vs.\ GRU T0 & $+0.004$ & 1.01 & 0.31 \\
+GRU T1-frozen vs.\ GRU T0 & $+0.002$ & 0.58 & 0.56 \\
+GRU T0-frozen vs.\ GRU T0 & $+0.000$ & 0.13 & 0.90 \\
+GRU T2 vs.\ GRU T0 & $-0.014$ & $-2.83$ & 0.005 \\
+GRU naive input vs.\ GRU T0 & $-0.002$ & $-0.40$ & 0.69 \\
+GRU + \code{pos_weight} vs.\ GRU T0 & $+0.005$ & 1.68 & 0.09 \\
+XGBoost vs.\ best GRU (T0-frozen) & $+0.011$ & 2.37 & 0.018 \\
+XGBoost vs.\ logistic regression & $+0.002$ & 0.43 & 0.67 \\
+XGBoost vs.\ SAPS-I & $+0.235$ & 19.10 & $< 10^{-80}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A1: domain-transferred architecture vs.\ training from scratch}
+
+This ablation was discussed in Section~\ref{sec:transfer}. Loading the KKBox weights does not change
+discrimination (DeLong $p \geq 0.31$). The frozen random control is as good as the frozen KKBox features,
+and in-domain forecaster pretraining is significantly worse. The only consistent effect of T1 is on
+calibration: the T1 models have a raw $H$ of 40--49 against 134 for T0. However, the frozen random control
+(55.5) obtains most of this improvement too, so it comes from training fewer parameters and stopping
+earlier, not from churn knowledge.
+
+\subsection{A2: with vs.\ without medical-specific preprocessing}
+
+The naive variant skips every medical step: no unit fixes, no physiological ranges, the $-1$ codes kept as
+values, no blood pressure fusion, no log transforms and no mask or recency channels (47 input channels
+instead of 112 for the GRU). The result is surprising: discrimination does not change (GRU 0.860 vs.\ 0.857,
+$p = 0.69$; XGBoost 0.869 vs.\ 0.870). There are two reasons. First, the errors we cleaned are rare (6{,}548
+out-of-range values, about 0.1\% of the rows), and tree models and standardised inputs are robust to a
+few extreme values. Second, forward filling already encodes part of the missingness: a constant value over
+many hours tells the network that nothing new was measured. The naive GRU is even slightly better
+calibrated, probably because its smaller input over-fits less. The medical preprocessing is still
+necessary for other reasons. It makes the inputs and the explanations clinically meaningful (a SHAP value on
+``temperature $= -17.8$\,\textdegree{}C'' cannot be shown to a clinician). It protects the model against
+devices that produce more artefacts than MIMIC-II. And it is required for traceable data quality
+control in a regulated product. In terms of AUROC, however, it is not where the performance comes from.
+
+\subsection{A3: with vs.\ without class balancing}
+
+\paragraph{Cost-sensitive learning.} Weighting the deaths by 6.13 in the GRU loss gives a small,
+non-significant AUROC gain ($+0.005$, $p = 0.09$). It destroys calibration: the raw $H$ goes from 134 to
+1{,}236 because every probability is inflated. Platt scaling repairs it (43.7). For XGBoost,
+\code{scale_pos_weight} leaves AUROC unchanged, raises AUPRC by 0.013 and also breaks calibration (raw $H$
+192), which Platt scaling repairs (26.5, and 13.6 for the selected seed, the best Event~2 of all our models).
+The lesson is the same as in Workshop~1: class weights change the probability scale more than the ranking.
+When they are used, a recalibration step on held-out data is mandatory.
+
+\paragraph{Synthetic deaths from the W5 GAN.} We trained the W5 Wasserstein TimeGAN with a TCN critic,
+without code changes, on the 785 deaths of \code{fit}. The GAN generated values, masks and static channels,
+and the recency channels were rebuilt from the generated masks. Because we had no GPU, the budget was
+reduced from 10{,}000 to 1{,}500 iterations per phase (55 minutes of CPU training).
+Table~\ref{tab:gan_quality} and Figure~\ref{fig:gan} show the quality of the synthetic deaths, measured
+with the same tools as in W5.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quality of the synthetic deaths (W5 metrics; features from the GRU T0 encoder).}
+\label{tab:gan_quality}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Fréchet distance, synthetic deaths vs.\ real deaths (\code{fit}) & 2.92 \\
+Fréchet distance, real survivors vs.\ real deaths (reference) & 3.23 \\
+Fréchet distance, real deaths \code{stop} vs.\ \code{fit} (sampling noise) & 0.19 \\
+Discriminative score $|\text{accuracy} - 0.5|$ (real vs.\ synthetic) & 0.42 \\
+Mean predicted risk (GRU T0), real deaths / synthetic deaths & 0.51 / 0.24 \\
+Share of measured cells (mask rate), real / synthetic & 22.7\% / 23.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The GAN reproduces the \emph{sampling pattern} (the mask rate is almost exact) and the shape of the
+trajectories: GCS falls in the first hours, urine output decreases and BUN rises. However, the synthetic
+deaths are almost as far from real deaths as real survivors are (Fréchet 2.92 vs.\ 3.23), a linear
+classifier separates them from real deaths 92\% of the time, and the GRU gives them half the risk of real
+deaths (0.24 vs.\ 0.51). In other words, the generator learned what an ICU stay looks like but not the
+levels that make a stay fatal: the synthetic BUN, lactate and heart rate are milder than in real deaths, while
+GCS is exaggerated. Consequently, adding synthetic deaths does
+not help: AUROC stays at 0.859 and AUPRC \emph{decreases} from 0.542 to 0.511--0.522, because the extra
+positives look like survivors and blur the decision boundary. Replacing the real deaths by synthetic ones
+(the medical analogue of the W5 TSTR test) drops AUROC to 0.666. This repeats the W5 finding in KKBox,
+where the GAN learned listening activity but not renewal dynamics. Here it learns monitoring patterns but
+not the physiology of dying. A longer training budget might improve fidelity, but with 785 real positives
+the generator has little data to learn rare, severe patterns.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{real_vs_synthetic_trajectories.png}
+\caption{Mean hourly trajectory (standardised) of six series for real deaths of \code{fit} and synthetic
+deaths generated by the W5 WTimeGAN-TCN. The shapes are reproduced; the levels are not (BUN, lactate and heart
+rate too mild, GCS too low).}
+\label{fig:gan}
+\end{figure}
+
+\subsection{A4: aggregated features vs.\ sequences vs.\ latent codes}
+
+The W1 aggregate representation beats the W2 hourly sequence: XGBoost 0.870 against GRU 0.857 (seed means),
+and the best XGBoost is significantly better than the best GRU ($p = 0.018$). A plain logistic regression on
+the aggregates is as good as XGBoost. The W4 latent code keeps much of the signal (0.780) but loses 0.09
+AUROC. Our explanation is that most of the mortality signal is in the \emph{level} of a few variables
+(GCS, BUN, urine) rather than in their fine temporal dynamics, as Figure~\ref{fig:trajectories} suggests.
+Aggregates capture levels directly, while a recurrent network must learn them from 5{,}600 examples. The
+same conclusion appeared in Workshop~2 for KKBox, where the 90-day sequence matched but did not beat the
+tabular models.
+
+\subsection{How much performance comes from transfer and how much from medical adaptation?}
+
+Combining the four ablations:
+\begin{itemize}[noitemsep]
+    \item \textbf{Weight transfer from KKBox contributes approximately nothing} to discrimination (within
+          $\pm$0.005 AUROC, not significant). Its small calibration benefit is explained by freezing, not by
+          the source domain.
+    \item \textbf{Methodological transfer contributes the most.} The W1 recency/frequency/trend template,
+          tuned and thresholded with the W1/W2 protocol, produces the best model (0.873), 0.235 AUROC above the
+          clinical standard.
+    \item \textbf{Architectural transfer works but is not superior.} The W2 recurrent architecture, re-trained
+          on medical data, reaches 0.85--0.87, at the level of published deep models for this dataset.
+    \item \textbf{Medical-specific adaptations matter for safety more than for AUROC.} Cleaning and
+          missingness channels do not move AUROC, and class weighting moves it marginally. Recalibration
+          (Platt scaling) is the adaptation with the largest effect on a clinical metric (Event~2 from 82.5 to
+          17.4).
+    \item \textbf{Generative augmentation does not transfer.} The W5 GAN is not a substitute for real positive
+          cases.
+\end{itemize}

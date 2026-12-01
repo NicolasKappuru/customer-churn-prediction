@@ -1,0 +1,6 @@
+{
+  "family": "unsupervised (W4)",
+  "z_dim": 16,
+  "beta": 0.5,
+  "score": "reconstruction MSE, recalibrated on fit"
+}

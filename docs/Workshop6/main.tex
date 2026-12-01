@@ -1,1 +1,72 @@
-Proximamente...
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{url}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[justification=centering]{caption}
+\usepackage[hidelinks]{hyperref}
+
+% Same layout as the reports of Workshops 1-5
+\geometry{a4paper, margin=1in}
+\setstretch{1.2}
+\captionsetup[table]{labelfont=bf, justification=centering, singlelinecheck=false}
+\captionsetup[longtable]{labelfont=bf, justification=centering, singlelinecheck=false}
+\captionsetup[figure]{font=small, labelfont=bf, justification=centering, singlelinecheck=false}
+\graphicspath{{figures/}}
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\.\do\-}
+\makeatother
+\DeclareRobustCommand{\code}{\path}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Machine Learning for Customer Churn Prediction\\[0.3em]
+\large Workshop 6: Medical Domain Adaptation and Clinical Integration\\
+\large From Subscription Churn to In-Hospital Mortality of ICU Patients}
+\author{Nelson David Posso Suarez \\ Javier Alejandro Penagos Hernandez \\ Nicolas Castro Rivera \\[0.5em]
+\small Group 2 --- Machine Learning, Universidad Distrital Francisco Jos\'e de Caldas}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/00_abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_baselines}
+\input{sections/04_domain_models}
+\input{sections/05_transfer}
+\input{sections/06_evaluation}
+\input{sections/07_interpretability}
+\input{sections/08_ablations}
+\input{sections/09_deployment}
+\input{sections/10_conclusions}
+
+\clearpage
+\input{sections/11_references}
+
+\clearpage
+\appendix
+\input{sections/12_appendix}
+
+\end{document}

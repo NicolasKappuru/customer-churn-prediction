@@ -1,0 +1,6 @@
+{
+  "family": "tabular (W1)",
+  "variant": "M3_xgboost_rep",
+  "n_features": 276,
+  "stop_log_loss": 0.2994156777858734
+}
