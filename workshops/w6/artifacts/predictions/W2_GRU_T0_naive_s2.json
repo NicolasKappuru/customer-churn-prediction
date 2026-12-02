@@ -1,0 +1,17 @@
+{
+  "family": "sequence (W2)",
+  "hp": {
+    "hidden_dim": 64,
+    "layer_dim": 2,
+    "batch_size": 128,
+    "lr": 0.001,
+    "weight_decay": 0.001
+  },
+  "cell": "gru",
+  "strategy": "T0",
+  "seed": 2,
+  "best_epoch": 7,
+  "stop_log_loss": 0.30682751536369324,
+  "seconds": 24.1,
+  "arm": "GRU T0 naive input"
+}

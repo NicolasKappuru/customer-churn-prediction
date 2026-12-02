@@ -1,0 +1,5 @@
+ICUType,n,deaths,sensitivity,ppv
+Coronary care,602.0,71.0,0.408,0.475
+Cardiac surgery recovery,874.0,46.0,0.326,0.789
+Medical,1376.0,291.0,0.56,0.572
+Surgical,1148.0,177.0,0.497,0.561

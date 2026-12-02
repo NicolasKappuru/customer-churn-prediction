@@ -1,0 +1,8 @@
+reference,metric,value,comparable
+"Challenge 2012 winner, Event 1 (official top-ten, set C)",Event 1,0.531,"yes (set C, same metric)"
+"Challenge 2012 winner, Event 2 (official top-ten, set C)",Event 2 (H),12.82,"yes (set C, same metric)"
+"GRU-D (Horn et al., ICML 2020, SeFT benchmark)",AUROC / AUPRC,0.863 / 0.537,"partly (8k/4k split, not set C)"
+"Transformer (Horn et al., ICML 2020)",AUROC / AUPRC,0.863 / 0.528,partly (8k/4k split)
+"SeFT-Attn (Horn et al., ICML 2020)",AUROC / AUPRC,0.851 / 0.524,partly (8k/4k split)
+"mTAND-Full (Shukla & Marlin, ICLR 2021)",AUROC,0.858,partly (sets A+B)
+"Raindrop (as reported by ViTST, NeurIPS 2023)",AUROC / AUPRC,0.828 / 0.440,partly (5 random 80/10/10 splits)

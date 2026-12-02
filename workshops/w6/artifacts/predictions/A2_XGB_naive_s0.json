@@ -1,0 +1,6 @@
+{
+  "family": "tabular (W1)",
+  "variant": "A2_XGB_naive",
+  "n_features": 300,
+  "stop_log_loss": 0.3063257336616516
+}

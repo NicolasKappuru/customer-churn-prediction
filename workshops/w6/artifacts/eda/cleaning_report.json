@@ -1,0 +1,46 @@
+{
+  "rows_raw": 5271415,
+  "unit_fixes": {
+    "pH x100": 3,
+    "FiO2 %": 0,
+    "Temp F": 0
+  },
+  "missing_code_-1": {
+    "DiasABP": 57,
+    "Gender": 12,
+    "Height": 5726,
+    "NIDiasABP": 167,
+    "Weight": 1001
+  },
+  "removed_out_of_range": {
+    "ALP": 7,
+    "ALT": 3,
+    "AST": 20,
+    "BUN": 2,
+    "Bilirubin": 6,
+    "DiasABP": 1918,
+    "Glucose": 3,
+    "HR": 50,
+    "Height": 28,
+    "K": 5,
+    "Lactate": 1,
+    "MAP": 517,
+    "Mg": 10,
+    "NIDiasABP": 311,
+    "NIMAP": 120,
+    "NISysABP": 597,
+    "PaCO2": 5,
+    "PaO2": 4,
+    "Platelets": 2,
+    "RespRate": 165,
+    "SaO2": 6,
+    "SysABP": 1927,
+    "Temp": 298,
+    "Urine": 153,
+    "WBC": 18,
+    "Weight": 354,
+    "pH": 18
+  },
+  "non_invasive_bp_rows": 879148,
+  "rows_clean": 5103999
+}

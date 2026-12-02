@@ -1,0 +1,45 @@
+{
+  "family": "sequence (W2)",
+  "hp": {
+    "hidden_dim": 64,
+    "layer_dim": 2,
+    "batch_size": 128,
+    "lr": 0.001,
+    "weight_decay": 0.001
+  },
+  "cell": "gru",
+  "strategy": "T1_frozen",
+  "seed": 1,
+  "init": {
+    "copied": [
+      "rnn.weight_hh_l0",
+      "rnn.bias_ih_l0",
+      "rnn.bias_hh_l0",
+      "rnn.weight_ih_l1",
+      "rnn.weight_hh_l1",
+      "rnn.bias_ih_l1",
+      "rnn.bias_hh_l1",
+      "bn.weight",
+      "bn.bias",
+      "fc.weight",
+      "fc.bias"
+    ],
+    "reinitialised": [
+      "rnn.weight_ih_l0",
+      "bn.running_mean",
+      "bn.running_var",
+      "bn.num_batches_tracked"
+    ],
+    "kkbox_params": {
+      "layer_dim": 2,
+      "hidden_dim": 64,
+      "lr": 0.006306663613799228,
+      "weight_decay": 1.796354323573556e-06,
+      "batch_size": 512
+    }
+  },
+  "best_epoch": 7,
+  "stop_log_loss": 0.3179081082344055,
+  "seconds": 23.4,
+  "arm": "GRU T1_frozen"
+}

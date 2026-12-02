@@ -1,0 +1,24 @@
+ablation,arm,label,n_runs,AUROC,AUPRC,Event 1,Brier,H,H after Platt,stop log-loss
+A1 transfer,W2_GRU_T0,W2 GRU T0 (from scratch),3,0.857 ± 0.005,0.542 ± 0.008,0.506 ± 0.005,0.0953,133.5,91.7,0.3166
+A1 transfer,W2_GRU_T0_frozen,W2 GRU T0 frozen (random reservoir),3,0.862 ± 0.005,0.548 ± 0.006,0.526 ± 0.006,0.0920,55.5,51.8,0.3057
+A1 transfer,W2_GRU_T1_frozen,W2 GRU T1 frozen (KKBox features),3,0.859 ± 0.005,0.529 ± 0.016,0.496 ± 0.011,0.0934,39.8,34.4,0.3139
+A1 transfer,W2_GRU_T1_finetune,W2 GRU T1 fine-tuned (KKBox init),3,0.862 ± 0.004,0.538 ± 0.013,0.508 ± 0.009,0.0925,49.0,26.9,0.3130
+A1 transfer,W2_GRU_T2,W2 GRU T2 (forecaster pretraining),3,0.848 ± 0.011,0.535 ± 0.018,0.496 ± 0.017,0.0967,123.2,57.9,0.3285
+A1 transfer,W2_LSTM_T0,W2 LSTM T0 (from scratch),3,0.852 ± 0.004,0.536 ± 0.004,0.501 ± 0.019,0.0961,154.7,200.5,0.3464
+A1 transfer,W2_LSTM_T1_finetune,W2 LSTM T1 fine-tuned (KKBox init),3,0.855 ± 0.004,0.537 ± 0.016,0.501 ± 0.008,0.0942,70.1,56.6,0.3184
+A2 medical preprocessing,W2_GRU_T0,W2 GRU T0 (from scratch),3,0.857 ± 0.005,0.542 ± 0.008,0.506 ± 0.005,0.0953,133.5,91.7,0.3166
+A2 medical preprocessing,W2_GRU_T0_naive,"W2 GRU T0, naive preprocessing",3,0.860 ± 0.002,0.548 ± 0.004,0.514 ± 0.016,0.0920,61.6,52.1,0.3051
+A2 medical preprocessing,M3_xgboost_rep,W1 XGBoost (3 seeds),3,0.870 ± 0.002,0.555 ± 0.011,0.516 ± 0.019,0.0903,65.2,27.6,0.2965
+A2 medical preprocessing,A2_XGB_naive,"XGBoost, naive preprocessing",3,0.869 ± 0.002,0.554 ± 0.002,0.524 ± 0.005,0.0905,70.1,26.1,0.3000
+A3 class balancing,W2_GRU_T0,W2 GRU T0 (from scratch),3,0.857 ± 0.005,0.542 ± 0.008,0.506 ± 0.005,0.0953,133.5,91.7,0.3166
+A3 class balancing,W2_GRU_T0_posweight,W2 GRU T0 + pos_weight,3,0.864 ± 0.006,0.543 ± 0.003,0.510 ± 0.010,0.1265,1236.4,43.7,0.4078
+A3 class balancing,W5aug_GRU_T0_plus50,W2 GRU T0 + 50% synthetic deaths (W5),3,0.859 ± 0.004,0.522 ± 0.012,0.501 ± 0.016,0.0960,106.7,105.3,0.3153
+A3 class balancing,W5aug_GRU_T0_plus100,W2 GRU T0 + 100% synthetic deaths (W5),3,0.859 ± 0.004,0.511 ± 0.006,0.498 ± 0.016,0.0960,108.6,103.9,0.3157
+A3 class balancing,W5aug_GRU_T0_synthetic_only,"W2 GRU T0, synthetic deaths only (W5)",3,0.666 ± 0.021,0.292 ± 0.023,0.325 ± 0.020,0.1390,711.6,105.2,0.4501
+A3 class balancing,M3_xgboost_rep,W1 XGBoost (3 seeds),3,0.870 ± 0.002,0.555 ± 0.011,0.516 ± 0.019,0.0903,65.2,27.6,0.2965
+A3 class balancing,A3_XGB_scale_pos_weight,XGBoost + scale_pos_weight,3,0.870 ± 0.001,0.568 ± 0.003,0.501 ± 0.027,0.0943,191.6,26.5,0.3108
+A4 representation,M3_xgboost_rep,W1 XGBoost (3 seeds),3,0.870 ± 0.002,0.555 ± 0.011,0.516 ± 0.019,0.0903,65.2,27.6,0.2965
+A4 representation,M1_logistic,W1 Logistic regression,1,0.872 ± 0.000,0.553 ± 0.000,0.526 ± 0.000,0.0902,47.6,39.9,0.3009
+A4 representation,W2_GRU_T0,W2 GRU T0 (from scratch),3,0.857 ± 0.005,0.542 ± 0.008,0.506 ± 0.005,0.0953,133.5,91.7,0.3166
+A4 representation,W2_LSTM_T0,W2 LSTM T0 (from scratch),3,0.852 ± 0.004,0.536 ± 0.004,0.501 ± 0.019,0.0961,154.7,200.5,0.3464
+A4 representation,W4_AE_latent_LR,W4 AE latent code + LR,1,0.780 ± 0.000,0.387 ± 0.000,0.386 ± 0.000,0.1079,46.9,55.1,0.3462

@@ -1,0 +1,6 @@
+{
+  "family": "clinical score",
+  "input": "SAPS-I",
+  "coef": 0.095460841868287,
+  "intercept": -3.2817752218833225
+}

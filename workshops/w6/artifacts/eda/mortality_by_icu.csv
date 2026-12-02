@@ -1,0 +1,5 @@
+icu,n,deaths,mortality,ci_low,ci_high
+Cardiac surgery recovery,1144,49,0.0428,0.0325,0.0562
+Coronary care,824,101,0.1226,0.1019,0.1467
+Medical,2054,401,0.1952,0.1787,0.2129
+Surgical,1578,234,0.1483,0.1316,0.1667
