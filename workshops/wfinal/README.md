@@ -16,7 +16,6 @@ Run every command from this folder (`workshops/wfinal`). Workshops `w2`, `w4`, `
 | `checkpoints/` | Trained networks (`*.pt`) with their training metadata |
 | `runs/` | Training curves: `csv/`, `logs/`, `plots/` |
 | `notebooks/` | W2 and W4 exploration notebooks |
-| `_archive/` | Results from before the customer-agent fix, kept for reference only |
 
 ## Reproducing the report
 
