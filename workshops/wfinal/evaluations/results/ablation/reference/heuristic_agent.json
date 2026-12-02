@@ -1,0 +1,26 @@
+{
+  "policy": "heuristic",
+  "customer": "agent",
+  "raw_mode": "raw",
+  "deep": [],
+  "run_tag": "",
+  "n_observation": 49,
+  "checkpoint": null,
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.013953982266485693,
+  "mean_episode_return_pool_std": 0.0030408336006354873,
+  "mean_churn_probability_reduction": 0.014631897419691087,
+  "mean_churn_probability_reduction_pool_std": 0.0031926349833484797,
+  "success_rate": 0.32399999999999995,
+  "success_rate_pool_std": 0.05238320341483519,
+  "acceptance_rate": 0.4391299977528952,
+  "acceptance_rate_pool_std": 0.04094297386586769,
+  "intervention_rate": 0.98,
+  "action_share": {
+    "Send content re-engagement": 0.848,
+    "Reactivate dormant listener": 0.068,
+    "Listening intensifier": 0.064,
+    "Do nothing": 0.02
+  }
+}

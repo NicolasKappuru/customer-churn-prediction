@@ -1,0 +1,5 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/.venv, got /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/../../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/.venv, got /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/../../.venv
+Stage 1 | clinician agent | source customer_agent_ppo.pt
+
+== clinician T0 seed 110

@@ -40,7 +40,7 @@ class StaticAcceptance(AcceptancePolicy):
     def __init__(self, action_manager: "ActionsManager") -> None:
         self._am = action_manager
 
-    def decide(self, customer, features_row, action, turn, n_rejections, rng) -> bool:
+    def decide(self, customer, features_row, action, turn, n_rejections, rng, customer_data=None) -> bool:
         p = self._am._get_acceptance_probability(action, customer)
         return bool(rng.random() < p)
 

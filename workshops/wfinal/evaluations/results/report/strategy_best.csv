@@ -1,0 +1,5 @@
+algo,customer,Content,Reactivate,Trend,Completion,Intensifier,Do nothing
+dqn,agent,36.3,3.1,23.0,8.9,2.3,26.4
+dqn,static,34.6,1.7,25.2,8.5,2.7,27.3
+ppo,agent,31.9,2.3,34.5,11.6,2.2,17.6
+ppo,static,28.0,1.9,39.6,8.5,2.9,19.1

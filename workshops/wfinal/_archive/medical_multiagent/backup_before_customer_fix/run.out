@@ -1,0 +1,144 @@
+Stage 1 | clinician agent | source customer_agent_ppo.pt
+
+== clinician T0_frozen seed 114
+{'arm': 'T0_frozen', 'seed': 114, 'zero_shot_utility': -0.0144, 'zero_shot_agreement': 0.6375, 'best_val_utility': 0.0539, 'best_episode': 15000, 'episodes': 16000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0527 at episode 10000)', 'minutes': 0.436, 'val_at_1000': -0.0093, 'val_at_3000': 0.0341, 'val_at_5000': 0.0466, 'val_at_10000': 0.0527, 'test_val_utility': 0.05, 'test_val_std': 0.1423, 'test_agreement': 0.837, 'test_attend_if_justified': 0.8008, 'test_attend_if_unjustified': 0.205}
+
+== clinician T1_frozen seed 114
+{'arm': 'T1_frozen', 'seed': 114, 'zero_shot_utility': 0.0391, 'zero_shot_agreement': 0.5865, 'best_val_utility': 0.0772, 'best_episode': 21000, 'episodes': 21000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0761 at episode 15000)', 'minutes': 0.5676, 'val_at_1000': 0.0558, 'val_at_3000': 0.0588, 'val_at_5000': 0.0666, 'val_at_10000': 0.0735, 'test_val_utility': 0.0724, 'test_val_std': 0.1438, 'test_agreement': 0.915, 'test_attend_if_justified': 0.9261, 'test_attend_if_unjustified': 0.1515}
+
+== clinician T1_finetune seed 114
+{'arm': 'T1_finetune', 'seed': 114, 'zero_shot_utility': 0.0391, 'zero_shot_agreement': 0.5865, 'best_val_utility': 0.0859, 'best_episode': 25000, 'episodes': 26000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0850 at episode 20000)', 'minutes': 0.7595, 'val_at_1000': 0.0558, 'val_at_3000': 0.0588, 'val_at_5000': 0.0666, 'val_at_10000': 0.0778, 'test_val_utility': 0.0821, 'test_val_std': 0.1404, 'test_agreement': 0.998, 'test_attend_if_justified': 0.9486, 'test_attend_if_unjustified': 0.0629}
+
+              zero_shot_utility  best_val_utility  test_agreement  val_at_1000
+arm                                                                          
+T0                     -0.0143            0.0867          0.9998       0.0481
+T0_frozen              -0.0143            0.0557          0.8356      -0.0056
+T1_finetune             0.0399            0.0859          0.9980       0.0552
+T1_frozen               0.0399            0.0771          0.9214       0.0552
+
+Stage 2 | alert agent vs clinician T0_s114.pt | source retention_agent_ppo_none_trajectory_latent_s113_customer.pt
+        policy clinician  mean_return  sensitivity  false_alarm_rate    ppv  alerts_per_stay  attend_rate  median_lead_hours
+          wait     agent      -0.1462       0.0000            0.0000    NaN           0.0000       0.0000                NaN
+        random     agent      -0.9940       0.7111            0.3549 0.2555           5.7222       0.2445              126.0
+ xgb_threshold     agent      -0.0824       0.6530            0.2085 0.3492           0.2892       0.9455              132.0
+saps_threshold     agent      -0.1467       0.0598            0.0102 0.5000           0.0430       0.4070               48.0
+          wait    static      -0.1462       0.0000            0.0000    NaN           0.0000       0.0000                NaN
+        random    static      -0.7126       0.8085            0.8357 0.1422           4.3412       0.5319              144.0
+ xgb_threshold    static      -0.0982       0.6393            0.1968 0.3576           0.3272       0.7991              132.0
+saps_threshold    static      -0.1413       0.0632            0.0143 0.4302           0.0268       0.8037               48.0
+
+== alert T0 seed 110
+{'arm': 'T0', 'seed': 110, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 7250, 'best_val_return': -0.1034, 'best_episode': 4750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1034 at episode 4750)', 'minutes': 1.5569, 'val_at_500': -0.1355, 'val_at_1000': -0.1232, 'val_at_2000': -0.119, 'val_at_4000': -0.1134, 'clinician': 'agent', 'mean_return': -0.1046, 'sensitivity': 0.4632, 'false_alarm_rate': 0.0679, 'ppv': 0.5388, 'alerts_per_stay': 0.379, 'attend_rate': 0.8569, 'median_lead_hours': 108.0, 'share_a0': 0.0081, 'share_a1': 0.0246, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0183, 'share_a5': 0.9491}
+
+== alert T0_frozen seed 110
+{'arm': 'T0_frozen', 'seed': 110, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9000, 'best_val_return': -0.1038, 'best_episode': 6500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1038 at episode 6500)', 'minutes': 1.8705, 'val_at_500': -0.1326, 'val_at_1000': -0.1269, 'val_at_2000': -0.1257, 'val_at_4000': -0.1097, 'clinician': 'agent', 'mean_return': -0.1061, 'sensitivity': 0.4889, 'false_alarm_rate': 0.0802, 'ppv': 0.5107, 'alerts_per_stay': 0.391, 'attend_rate': 0.7327, 'median_lead_hours': 117.0, 'share_a0': 0.0317, 'share_a1': 0.0003, 'share_a2': 0.0, 'share_a3': 0.0001, 'share_a4': 0.0209, 'share_a5': 0.947}
+
+== alert T1_frozen seed 110
+{'arm': 'T1_frozen', 'seed': 110, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 8000, 'best_val_return': -0.1012, 'best_episode': 5500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1012 at episode 5500)', 'minutes': 1.6802, 'val_at_500': -0.1963, 'val_at_1000': -0.1176, 'val_at_2000': -0.1176, 'val_at_4000': -0.1047, 'clinician': 'agent', 'mean_return': -0.1038, 'sensitivity': 0.4615, 'false_alarm_rate': 0.0709, 'ppv': 0.5273, 'alerts_per_stay': 0.2157, 'attend_rate': 0.752, 'median_lead_hours': 114.0, 'share_a0': 0.0093, 'share_a1': 0.0007, 'share_a2': 0.0, 'share_a3': 0.0003, 'share_a4': 0.0188, 'share_a5': 0.9709}
+
+== alert T1_finetune seed 110
+{'arm': 'T1_finetune', 'seed': 110, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 3500, 'best_val_return': -0.1158, 'best_episode': 3500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1176 at episode 1000)', 'minutes': 0.8314, 'val_at_500': -0.1963, 'val_at_1000': -0.1176, 'val_at_2000': -0.1176, 'val_at_4000': -0.1158, 'clinician': 'agent', 'mean_return': -0.1246, 'sensitivity': 0.2821, 'false_alarm_rate': 0.0425, 'ppv': 0.5323, 'alerts_per_stay': 0.2028, 'attend_rate': 0.8298, 'median_lead_hours': 108.0, 'share_a0': 0.0071, 'share_a1': 0.0023, 'share_a2': 0.0, 'share_a3': 0.0157, 'share_a4': 0.0003, 'share_a5': 0.9745}
+
+== alert T0 seed 111
+{'arm': 'T0', 'seed': 111, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6500, 'best_val_return': -0.1059, 'best_episode': 6500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1068 at episode 4000)', 'minutes': 1.4382, 'val_at_500': -0.1879, 'val_at_1000': -0.1406, 'val_at_2000': -0.1202, 'val_at_4000': -0.1068, 'clinician': 'agent', 'mean_return': -0.1062, 'sensitivity': 0.5214, 'false_alarm_rate': 0.1031, 'ppv': 0.4642, 'alerts_per_stay': 0.3498, 'attend_rate': 0.8999, 'median_lead_hours': 114.0, 'share_a0': 0.0024, 'share_a1': 0.0209, 'share_a2': 0.0004, 'share_a3': 0.0, 'share_a4': 0.025, 'share_a5': 0.9514}
+
+== alert T0_frozen seed 111
+{'arm': 'T0_frozen', 'seed': 111, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 10000, 'best_val_return': -0.0988, 'best_episode': 7750, 'stop_reason': 'budget', 'minutes': 2.1351, 'val_at_500': -0.1938, 'val_at_1000': -0.1444, 'val_at_2000': -0.1355, 'val_at_4000': -0.1141, 'clinician': 'agent', 'mean_return': -0.1045, 'sensitivity': 0.4803, 'false_alarm_rate': 0.0785, 'ppv': 0.5118, 'alerts_per_stay': 0.1742, 'attend_rate': 0.8996, 'median_lead_hours': 108.0, 'share_a0': 0.001, 'share_a1': 0.0021, 'share_a2': 0.0001, 'share_a3': 0.0003, 'share_a4': 0.02, 'share_a5': 0.9764}
+
+== alert T1_frozen seed 111
+{'arm': 'T1_frozen', 'seed': 111, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 4250, 'best_val_return': -0.1169, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1210 at episode 1750)', 'minutes': 1.0043, 'val_at_500': -0.1987, 'val_at_1000': -0.1706, 'val_at_2000': -0.1178, 'val_at_4000': -0.1169, 'clinician': 'agent', 'mean_return': -0.1176, 'sensitivity': 0.2325, 'false_alarm_rate': 0.0363, 'ppv': 0.5231, 'alerts_per_stay': 0.2637, 'attend_rate': 0.8445, 'median_lead_hours': 123.0, 'share_a0': 0.0109, 'share_a1': 0.0142, 'share_a2': 0.0, 'share_a3': 0.0021, 'share_a4': 0.0072, 'share_a5': 0.9656}
+
+== alert T1_finetune seed 111
+{'arm': 'T1_finetune', 'seed': 111, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 4750, 'best_val_return': -0.1162, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1202 at episode 2250)', 'minutes': 1.118, 'val_at_500': -0.1987, 'val_at_1000': -0.1706, 'val_at_2000': -0.1231, 'val_at_4000': -0.1162, 'clinician': 'agent', 'mean_return': -0.124, 'sensitivity': 0.1761, 'false_alarm_rate': 0.0193, 'ppv': 0.6095, 'alerts_per_stay': 0.2318, 'attend_rate': 0.6214, 'median_lead_hours': 108.0, 'share_a0': 0.023, 'share_a1': 0.0009, 'share_a2': 0.0, 'share_a3': 0.0006, 'share_a4': 0.0052, 'share_a5': 0.9702}
+
+== alert T0 seed 112
+{'arm': 'T0', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6250, 'best_val_return': -0.1102, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1102 at episode 3750)', 'minutes': 1.3494, 'val_at_500': -0.1546, 'val_at_1000': -0.1377, 'val_at_2000': -0.1168, 'val_at_4000': -0.1102, 'clinician': 'agent', 'mean_return': -0.1204, 'sensitivity': 0.4, 'false_alarm_rate': 0.0627, 'ppv': 0.5223, 'alerts_per_stay': 0.7983, 'attend_rate': 0.4745, 'median_lead_hours': 111.0, 'share_a0': 0.0863, 'share_a1': 0.0028, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0163, 'share_a5': 0.8945}
+
+== alert T0_frozen seed 112
+{'arm': 'T0_frozen', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6250, 'best_val_return': -0.1079, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1079 at episode 3750)', 'minutes': 1.3707, 'val_at_500': -0.1772, 'val_at_1000': -0.162, 'val_at_2000': -0.1296, 'val_at_4000': -0.1079, 'clinician': 'agent', 'mean_return': -0.121, 'sensitivity': 0.2906, 'false_alarm_rate': 0.0471, 'ppv': 0.5136, 'alerts_per_stay': 0.2318, 'attend_rate': 0.808, 'median_lead_hours': 138.0, 'share_a0': 0.0107, 'share_a1': 0.003, 'share_a2': 0.0001, 'share_a3': 0.0118, 'share_a4': 0.004, 'share_a5': 0.9703}
+
+== alert T1_frozen seed 112
+{'arm': 'T1_frozen', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6000, 'best_val_return': -0.1038, 'best_episode': 3500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1038 at episode 3500)', 'minutes': 1.3289, 'val_at_500': -0.1741, 'val_at_1000': -0.1356, 'val_at_2000': -0.123, 'val_at_4000': -0.1038, 'clinician': 'agent', 'mean_return': -0.1097, 'sensitivity': 0.4, 'false_alarm_rate': 0.0612, 'ppv': 0.5282, 'alerts_per_stay': 0.2552, 'attend_rate': 0.7904, 'median_lead_hours': 132.0, 'share_a0': 0.01, 'share_a1': 0.0072, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.017, 'share_a5': 0.9658}
+
+== alert T1_finetune seed 112
+{'arm': 'T1_finetune', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 4500, 'best_val_return': -0.1198, 'best_episode': 4500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1239 at episode 2000)', 'minutes': 1.0262, 'val_at_500': -0.1741, 'val_at_1000': -0.1356, 'val_at_2000': -0.1239, 'val_at_4000': -0.1239, 'clinician': 'agent', 'mean_return': -0.1243, 'sensitivity': 0.1863, 'false_alarm_rate': 0.024, 'ppv': 0.5707, 'alerts_per_stay': 0.2447, 'attend_rate': 0.6139, 'median_lead_hours': 132.0, 'share_a0': 0.0227, 'share_a1': 0.0007, 'share_a2': 0.0, 'share_a3': 0.0056, 'share_a4': 0.002, 'share_a5': 0.969}
+
+== alert T0 seed 113
+{'arm': 'T0', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9750, 'best_val_return': -0.1032, 'best_episode': 7250, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1032 at episode 7250)', 'minutes': 2.1339, 'val_at_500': -0.1457, 'val_at_1000': -0.1379, 'val_at_2000': -0.1346, 'val_at_4000': -0.1165, 'clinician': 'agent', 'mean_return': -0.1131, 'sensitivity': 0.4667, 'false_alarm_rate': 0.0782, 'ppv': 0.5056, 'alerts_per_stay': 0.5907, 'attend_rate': 0.7656, 'median_lead_hours': 108.0, 'share_a0': 0.0316, 'share_a1': 0.0232, 'share_a2': 0.0, 'share_a3': 0.0108, 'share_a4': 0.012, 'share_a5': 0.9224}
+
+== alert T0_frozen seed 113
+{'arm': 'T0_frozen', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 8250, 'best_val_return': -0.1001, 'best_episode': 5750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1001 at episode 5750)', 'minutes': 1.7332, 'val_at_500': -0.1421, 'val_at_1000': -0.1318, 'val_at_2000': -0.1245, 'val_at_4000': -0.1195, 'clinician': 'agent', 'mean_return': -0.1133, 'sensitivity': 0.3282, 'false_alarm_rate': 0.0486, 'ppv': 0.5363, 'alerts_per_stay': 0.1315, 'attend_rate': 0.8916, 'median_lead_hours': 126.0, 'share_a0': 0.0019, 'share_a1': 0.0012, 'share_a2': 0.0001, 'share_a3': 0.0062, 'share_a4': 0.0077, 'share_a5': 0.983}
+
+== alert T1_frozen seed 113
+{'arm': 'T1_frozen', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 5500, 'best_val_return': -0.1024, 'best_episode': 3000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1024 at episode 3000)', 'minutes': 1.235, 'val_at_500': -0.1638, 'val_at_1000': -0.1638, 'val_at_2000': -0.1224, 'val_at_4000': -0.1024, 'clinician': 'agent', 'mean_return': -0.1059, 'sensitivity': 0.4034, 'false_alarm_rate': 0.06, 'ppv': 0.5351, 'alerts_per_stay': 0.1865, 'attend_rate': 0.8592, 'median_lead_hours': 117.0, 'share_a0': 0.0055, 'share_a1': 0.0031, 'share_a2': 0.0002, 'share_a3': 0.0003, 'share_a4': 0.0159, 'share_a5': 0.975}
+
+== alert T1_finetune seed 113
+{'arm': 'T1_finetune', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9000, 'best_val_return': -0.1069, 'best_episode': 9000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1083 at episode 6500)', 'minutes': 2.0366, 'val_at_500': -0.1638, 'val_at_1000': -0.1638, 'val_at_2000': -0.1468, 'val_at_4000': -0.1206, 'clinician': 'agent', 'mean_return': -0.1176, 'sensitivity': 0.2838, 'false_alarm_rate': 0.0428, 'ppv': 0.5321, 'alerts_per_stay': 0.1867, 'attend_rate': 0.8179, 'median_lead_hours': 117.0, 'share_a0': 0.0074, 'share_a1': 0.0061, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.011, 'share_a5': 0.9755}
+
+== alert T0 seed 114
+{'arm': 'T0', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6000, 'best_val_return': -0.1058, 'best_episode': 3500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1058 at episode 3500)', 'minutes': 1.3141, 'val_at_500': -0.1388, 'val_at_1000': -0.1388, 'val_at_2000': -0.1288, 'val_at_4000': -0.1058, 'clinician': 'agent', 'mean_return': -0.1171, 'sensitivity': 0.3932, 'false_alarm_rate': 0.0712, 'ppv': 0.4863, 'alerts_per_stay': 0.5285, 'attend_rate': 0.6958, 'median_lead_hours': 105.0, 'share_a0': 0.0409, 'share_a1': 0.0055, 'share_a2': 0.0, 'share_a3': 0.0172, 'share_a4': 0.0038, 'share_a5': 0.9326}
+
+== alert T0_frozen seed 114
+{'arm': 'T0_frozen', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9500, 'best_val_return': -0.1008, 'best_episode': 7000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1008 at episode 7000)', 'minutes': 1.9585, 'val_at_500': -0.1462, 'val_at_1000': -0.1379, 'val_at_2000': -0.1313, 'val_at_4000': -0.112, 'clinician': 'agent', 'mean_return': -0.1055, 'sensitivity': 0.4821, 'false_alarm_rate': 0.0767, 'ppv': 0.5184, 'alerts_per_stay': 0.231, 'attend_rate': 0.8723, 'median_lead_hours': 111.0, 'share_a0': 0.0037, 'share_a1': 0.0068, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0208, 'share_a5': 0.9687}
+
+== alert T1_frozen seed 114
+{'arm': 'T1_frozen', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 7000, 'best_val_return': -0.1029, 'best_episode': 4500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1029 at episode 4500)', 'minutes': 1.46, 'val_at_500': -0.1529, 'val_at_1000': -0.1196, 'val_at_2000': -0.111, 'val_at_4000': -0.1084, 'clinician': 'agent', 'mean_return': -0.1131, 'sensitivity': 0.3915, 'false_alarm_rate': 0.0673, 'ppv': 0.4989, 'alerts_per_stay': 0.1568, 'attend_rate': 0.8995, 'median_lead_hours': 108.0, 'share_a0': 0.0011, 'share_a1': 0.0031, 'share_a2': 0.0, 'share_a3': 0.0002, 'share_a4': 0.0165, 'share_a5': 0.979}
+
+== alert T1_finetune seed 114
+{'arm': 'T1_finetune', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 3500, 'best_val_return': -0.1158, 'best_episode': 2500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1196 at episode 1000)', 'minutes': 0.7993, 'val_at_500': -0.1529, 'val_at_1000': -0.1196, 'val_at_2000': -0.1191, 'val_at_4000': -0.1158, 'clinician': 'agent', 'mean_return': -0.1284, 'sensitivity': 0.188, 'false_alarm_rate': 0.0252, 'ppv': 0.5612, 'alerts_per_stay': 0.4708, 'attend_rate': 0.693, 'median_lead_hours': 111.0, 'share_a0': 0.0468, 'share_a1': 0.0029, 'share_a2': 0.0, 'share_a3': 0.0082, 'share_a4': 0.0015, 'share_a5': 0.9406}
+
+                        mean_return  sensitivity  false_alarm_rate  attend_rate  val_at_1000
+clinician arm                                                                              
+agent     T0               -0.1123       0.4489            0.0766       0.7385      -0.1357
+          T0_frozen        -0.1101       0.4140            0.0662       0.8408      -0.1406
+          T1_finetune      -0.1238       0.2232            0.0307       0.7152      -0.1414
+          T1_frozen        -0.1100       0.3778            0.0592       0.8292      -0.1414
+static    T0               -0.1231       0.4321            0.0747       0.5564      -0.1357
+          T0_frozen        -0.1136       0.4044            0.0653       0.7040      -0.1406
+          T1_finetune      -0.1276       0.2126            0.0288       0.5214      -0.1414
+          T1_frozen        -0.1110       0.3774            0.0598       0.7306      -0.1414
+_latent_s113_customer.pt', 'episodes': 6250, 'best_val_return': -0.1102, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1102 at episode 3750)', 'minutes': 1.3616, 'val_at_500': -0.1546, 'val_at_1000': -0.1377, 'val_at_2000': -0.1168, 'val_at_4000': -0.1102, 'clinician': 'agent', 'mean_return': -0.1204, 'sensitivity': 0.4, 'false_alarm_rate': 0.0627, 'ppv': 0.5223, 'alerts_per_stay': 0.7983, 'attend_rate': 0.4745, 'median_lead_hours': 111.0, 'share_a0': 0.0863, 'share_a1': 0.0028, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0163, 'share_a5': 0.8945}
+
+== alert T0_frozen seed 112
+{'arm': 'T0_frozen', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6250, 'best_val_return': -0.1079, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1079 at episode 3750)', 'minutes': 1.4018, 'val_at_500': -0.1772, 'val_at_1000': -0.162, 'val_at_2000': -0.1296, 'val_at_4000': -0.1079, 'clinician': 'agent', 'mean_return': -0.121, 'sensitivity': 0.2906, 'false_alarm_rate': 0.0471, 'ppv': 0.5136, 'alerts_per_stay': 0.2318, 'attend_rate': 0.808, 'median_lead_hours': 138.0, 'share_a0': 0.0107, 'share_a1': 0.003, 'share_a2': 0.0001, 'share_a3': 0.0118, 'share_a4': 0.004, 'share_a5': 0.9703}
+
+== alert T1_frozen seed 112
+{'arm': 'T1_frozen', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6000, 'best_val_return': -0.1038, 'best_episode': 3500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1038 at episode 3500)', 'minutes': 1.3602, 'val_at_500': -0.1741, 'val_at_1000': -0.1356, 'val_at_2000': -0.123, 'val_at_4000': -0.1038, 'clinician': 'agent', 'mean_return': -0.1097, 'sensitivity': 0.4, 'false_alarm_rate': 0.0612, 'ppv': 0.5282, 'alerts_per_stay': 0.2552, 'attend_rate': 0.7904, 'median_lead_hours': 132.0, 'share_a0': 0.01, 'share_a1': 0.0072, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.017, 'share_a5': 0.9658}
+
+== alert T1_finetune seed 112
+{'arm': 'T1_finetune', 'seed': 112, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 4500, 'best_val_return': -0.1198, 'best_episode': 4500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1239 at episode 2000)', 'minutes': 1.042, 'val_at_500': -0.1741, 'val_at_1000': -0.1356, 'val_at_2000': -0.1239, 'val_at_4000': -0.1239, 'clinician': 'agent', 'mean_return': -0.1243, 'sensitivity': 0.1863, 'false_alarm_rate': 0.024, 'ppv': 0.5707, 'alerts_per_stay': 0.2447, 'attend_rate': 0.6139, 'median_lead_hours': 132.0, 'share_a0': 0.0227, 'share_a1': 0.0007, 'share_a2': 0.0, 'share_a3': 0.0056, 'share_a4': 0.002, 'share_a5': 0.969}
+
+== alert T0 seed 113
+{'arm': 'T0', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9750, 'best_val_return': -0.1032, 'best_episode': 7250, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1032 at episode 7250)', 'minutes': 2.163, 'val_at_500': -0.1457, 'val_at_1000': -0.1379, 'val_at_2000': -0.1346, 'val_at_4000': -0.1165, 'clinician': 'agent', 'mean_return': -0.1131, 'sensitivity': 0.4667, 'false_alarm_rate': 0.0782, 'ppv': 0.5056, 'alerts_per_stay': 0.5907, 'attend_rate': 0.7656, 'median_lead_hours': 108.0, 'share_a0': 0.0316, 'share_a1': 0.0232, 'share_a2': 0.0, 'share_a3': 0.0108, 'share_a4': 0.012, 'share_a5': 0.9224}
+
+== alert T0_frozen seed 113
+{'arm': 'T0_frozen', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 8250, 'best_val_return': -0.1001, 'best_episode': 5750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1001 at episode 5750)', 'minutes': 1.7614, 'val_at_500': -0.1421, 'val_at_1000': -0.1318, 'val_at_2000': -0.1245, 'val_at_4000': -0.1195, 'clinician': 'agent', 'mean_return': -0.1133, 'sensitivity': 0.3282, 'false_alarm_rate': 0.0486, 'ppv': 0.5363, 'alerts_per_stay': 0.1315, 'attend_rate': 0.8916, 'median_lead_hours': 126.0, 'share_a0': 0.0019, 'share_a1': 0.0012, 'share_a2': 0.0001, 'share_a3': 0.0062, 'share_a4': 0.0077, 'share_a5': 0.983}
+
+== alert T1_frozen seed 113
+{'arm': 'T1_frozen', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 5500, 'best_val_return': -0.1024, 'best_episode': 3000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1024 at episode 3000)', 'minutes': 1.2595, 'val_at_500': -0.1638, 'val_at_1000': -0.1638, 'val_at_2000': -0.1224, 'val_at_4000': -0.1024, 'clinician': 'agent', 'mean_return': -0.1059, 'sensitivity': 0.4034, 'false_alarm_rate': 0.06, 'ppv': 0.5351, 'alerts_per_stay': 0.1865, 'attend_rate': 0.8592, 'median_lead_hours': 117.0, 'share_a0': 0.0055, 'share_a1': 0.0031, 'share_a2': 0.0002, 'share_a3': 0.0003, 'share_a4': 0.0159, 'share_a5': 0.975}
+
+== alert T1_finetune seed 113
+{'arm': 'T1_finetune', 'seed': 113, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9000, 'best_val_return': -0.1069, 'best_episode': 9000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1083 at episode 6500)', 'minutes': 2.0754, 'val_at_500': -0.1638, 'val_at_1000': -0.1638, 'val_at_2000': -0.1468, 'val_at_4000': -0.1206, 'clinician': 'agent', 'mean_return': -0.1176, 'sensitivity': 0.2838, 'false_alarm_rate': 0.0428, 'ppv': 0.5321, 'alerts_per_stay': 0.1867, 'attend_rate': 0.8179, 'median_lead_hours': 117.0, 'share_a0': 0.0074, 'share_a1': 0.0061, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.011, 'share_a5': 0.9755}
+
+== alert T0 seed 114
+{'arm': 'T0', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 6000, 'best_val_return': -0.1058, 'best_episode': 3500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1058 at episode 3500)', 'minutes': 1.3292, 'val_at_500': -0.1388, 'val_at_1000': -0.1388, 'val_at_2000': -0.1288, 'val_at_4000': -0.1058, 'clinician': 'agent', 'mean_return': -0.1171, 'sensitivity': 0.3932, 'false_alarm_rate': 0.0712, 'ppv': 0.4863, 'alerts_per_stay': 0.5285, 'attend_rate': 0.6958, 'median_lead_hours': 105.0, 'share_a0': 0.0409, 'share_a1': 0.0055, 'share_a2': 0.0, 'share_a3': 0.0172, 'share_a4': 0.0038, 'share_a5': 0.9326}
+
+== alert T0_frozen seed 114
+{'arm': 'T0_frozen', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 9500, 'best_val_return': -0.1008, 'best_episode': 7000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1008 at episode 7000)', 'minutes': 2.008, 'val_at_500': -0.1462, 'val_at_1000': -0.1379, 'val_at_2000': -0.1313, 'val_at_4000': -0.112, 'clinician': 'agent', 'mean_return': -0.1055, 'sensitivity': 0.4821, 'false_alarm_rate': 0.0767, 'ppv': 0.5184, 'alerts_per_stay': 0.231, 'attend_rate': 0.8723, 'median_lead_hours': 111.0, 'share_a0': 0.0037, 'share_a1': 0.0068, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0208, 'share_a5': 0.9687}
+
+== alert T1_frozen seed 114
+{'arm': 'T1_frozen', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 7000, 'best_val_return': -0.1029, 'best_episode': 4500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1029 at episode 4500)', 'minutes': 1.4969, 'val_at_500': -0.1529, 'val_at_1000': -0.1196, 'val_at_2000': -0.111, 'val_at_4000': -0.1084, 'clinician': 'agent', 'mean_return': -0.1131, 'sensitivity': 0.3915, 'false_alarm_rate': 0.0673, 'ppv': 0.4989, 'alerts_per_stay': 0.1568, 'attend_rate': 0.8995, 'median_lead_hours': 108.0, 'share_a0': 0.0011, 'share_a1': 0.0031, 'share_a2': 0.0, 'share_a3': 0.0002, 'share_a4': 0.0165, 'share_a5': 0.979}
+
+== alert T1_finetune seed 114
+{'arm': 'T1_finetune', 'seed': 114, 'source': 'retention_agent_ppo_none_trajectory_latent_s113_customer.pt', 'episodes': 3500, 'best_val_return': -0.1158, 'best_episode': 2500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1196 at episode 1000)', 'minutes': 0.8116, 'val_at_500': -0.1529, 'val_at_1000': -0.1196, 'val_at_2000': -0.1191, 'val_at_4000': -0.1158, 'clinician': 'agent', 'mean_return': -0.1272, 'sensitivity': 0.1949, 'false_alarm_rate': 0.0252, 'ppv': 0.57, 'alerts_per_stay': 0.2285, 'attend_rate': 0.7659, 'median_lead_hours': 93.0, 'share_a0': 0.0163, 'share_a1': 0.0027, 'share_a2': 0.0, 'share_a3': 0.008, 'share_a4': 0.0018, 'share_a5': 0.9711}
+
+                        mean_return  sensitivity  false_alarm_rate  attend_rate  val_at_1000
+clinician arm                                                                              
+agent     T0               -0.1123       0.4489            0.0766       0.7385      -0.1357
+          T0_frozen        -0.1101       0.4140            0.0662       0.8408      -0.1406
+          T1_finetune      -0.1235       0.2246            0.0307       0.7298      -0.1414
+          T1_frozen        -0.1100       0.3778            0.0592       0.8292      -0.1414
+static    T0               -0.1231       0.4321            0.0747       0.5564      -0.1357
+          T0_frozen        -0.1136       0.4044            0.0653       0.7040      -0.1406
+          T1_finetune      -0.1268       0.2157            0.0288       0.5419      -0.1414
+          T1_frozen        -0.1110       0.3774            0.0598       0.7306      -0.1414

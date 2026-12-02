@@ -1,0 +1,35 @@
+% Key findings of the observation ablation (variants 1-7, 5 seeds). Numbers from ablation_tables.tex.
+\begin{table}[ht]
+\centering
+\small
+\caption{Hallazgos principales del ablation de la observación del agente de retención.}
+\label{tab:ablation_findings}
+\begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
+\toprule
+Hallazgo & Evidencia \\
+\midrule
+Los agentes RL superan a las políticas de referencia &
+Retorno 1.5--1.8$\times$ el de la heurística; éxito 18--29\% frente a 11--20\% (heurística) y 8--15\% (aleatoria). \\
+Añadir W2/W4 a las features crudas no cambia el rendimiento &
+Variantes 3--5: $\Delta$ entre $-4\%$ y $+12\%$ frente al baseline, todas con $p>0.2$. \\
+Con features crudas sin normalizar el agente ignora las de DL &
+Test de permutación: 0\% de decisiones cambian al barajar trayectoria o $z$ (variantes 3--5). \\
+Con todo normalizado (variante 7) el agente sí usa W2/W4 &
+Barajarlas cambia 24--29\% de las decisiones de DQN; DQN static $+27.8\%$ (5/5, $p=0.02$) y mejor DQN agent ($+18.7\%$, $p=0.20$). \\
+Solo DL (14 dims) iguala o supera al baseline (49 dims) &
+DQN static $+21.6\%$ (5/5 semillas, $p=0.016$); PPO static tiene el mejor retorno global (12.9$\times10^{-3}$). \\
+En solo DL las features de W2/W4 sí guían la política &
+Barajarlas cambia 34--40\% de las decisiones de DQN y 4--9\% de las de PPO. \\
+Normalizar tiene efecto mixto &
+DQN static $+22\%$ ($p=0.031$), pero éxito de PPO static $-17\%$ ($p=0.013$); menor varianza entre semillas. \\
+Los agentes combinan varias estrategias; ninguno colapsa a una &
+La acción más usada cubre $\sim$45--49\% de las decisiones (máx.\ 85\% en una semilla); se usan 3--4.6 acciones por agente. \\
+La máscara de acciones limita el reparto &
+Solo 2.7 acciones válidas por turno; Reactivar (7\%) e Intensificar (8\%) casi nunca están disponibles, de ahí su baja frecuencia. \\
+La estrategia depende del tipo de cliente &
+Con cliente static domina Tendencia (70--91\% cuando está disponible); con cliente agent se prefieren las acciones específicas: Completar 66--95\%, Reactivar 58--71\%, Intensificar 59--72\%. \\
+Las acciones mejoran la trayectoria prevista por el LSTM &
+$+0.06$ a $+0.13$ días activos esperados y $+0.11$ a $+0.16$ log-segundos por semana; mayor con cliente static. \\
+\bottomrule
+\end{tabular}
+\end{table}

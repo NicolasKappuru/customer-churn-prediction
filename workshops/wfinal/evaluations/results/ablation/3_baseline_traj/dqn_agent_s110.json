@@ -1,0 +1,60 @@
+{
+  "policy": "dqn",
+  "customer": "agent",
+  "raw_mode": "raw",
+  "deep": [
+    "trajectory"
+  ],
+  "run_tag": "_trajectory_s110",
+  "n_observation": 54,
+  "checkpoint": "/home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/checkpoints/retention_agent_dqn_trajectory_s110_customer.pt",
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.01216452696710825,
+  "mean_episode_return_pool_std": 0.002907563412937169,
+  "mean_churn_probability_reduction": 0.012791768521070479,
+  "mean_churn_probability_reduction_pool_std": 0.0030530205116169624,
+  "success_rate": 0.30399999999999994,
+  "success_rate_pool_std": 0.07172168430816443,
+  "acceptance_rate": 0.424583384234971,
+  "acceptance_rate_pool_std": 0.0494146898722973,
+  "mean_d_exp_active_days": 0.12069300000000001,
+  "mean_d_exp_active_days_pool_std": 0.026480312294230982,
+  "mean_d_exp_log_secs": 0.11402680000000001,
+  "mean_d_exp_log_secs_pool_std": 0.037915230873093744,
+  "intervention_rate": 0.962,
+  "action_share": {
+    "Send content re-engagement": 0.892,
+    "Do nothing": 0.038,
+    "Completion booster": 0.034,
+    "Reactivate dormant listener": 0.03,
+    "Listening intensifier": 0.006
+  },
+  "action_share_by_shape": {
+    "dormant": {
+      "Do nothing": 0.5263,
+      "Reactivate dormant listener": 0.2105,
+      "Send content re-engagement": 0.1579,
+      "Listening intensifier": 0.1053
+    },
+    "falling": {
+      "Send content re-engagement": 0.9792,
+      "Completion booster": 0.0208
+    },
+    "rising": {
+      "Send content re-engagement": 0.781,
+      "Reactivate dormant listener": 0.1048,
+      "Completion booster": 0.0571,
+      "Do nothing": 0.0571
+    },
+    "stable": {
+      "Send content re-engagement": 0.9536,
+      "Completion booster": 0.0321,
+      "Do nothing": 0.0107,
+      "Listening intensifier": 0.0036
+    }
+  },
+  "perm_trajectory_decisions_changed": 0.0,
+  "perm_trajectory_return": 0.01216452696710825,
+  "perm_trajectory_churn_reduction": 0.012791768521070479
+}

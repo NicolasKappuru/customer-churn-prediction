@@ -1,0 +1,17 @@
+variant,algo,trained,condition,1,3,5
+6_dl_only,dqn,agent,customer-agent,15.78,17.19,16.85
+6_dl_only,dqn,agent,customer-static,11.65,12.92,12.4
+6_dl_only,dqn,static,customer-agent,16.01,18.07,16.07
+6_dl_only,dqn,static,customer-static,12.02,13.27,12.46
+6_dl_only,ppo,agent,customer-agent,17.29,18.29,18.17
+6_dl_only,ppo,agent,customer-static,13.32,12.73,13.91
+6_dl_only,ppo,static,customer-agent,17.37,18.27,18.01
+6_dl_only,ppo,static,customer-static,12.9,13.79,13.18
+7_norm_dl,dqn,agent,customer-agent,15.76,18.09,18.45
+7_norm_dl,dqn,agent,customer-static,12.06,12.41,12.67
+7_norm_dl,dqn,static,customer-agent,16.39,16.81,16.49
+7_norm_dl,dqn,static,customer-static,12.64,12.02,12.75
+7_norm_dl,ppo,agent,customer-agent,16.39,17.17,17.97
+7_norm_dl,ppo,agent,customer-static,12.13,12.27,13.71
+7_norm_dl,ppo,static,customer-agent,17.18,18.37,18.02
+7_norm_dl,ppo,static,customer-static,12.7,14.33,14.11

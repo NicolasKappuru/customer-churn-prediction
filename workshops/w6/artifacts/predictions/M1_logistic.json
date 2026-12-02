@@ -1,0 +1,9 @@
+{
+  "family": "tabular (W1)",
+  "best_params": {
+    "C": 0.0039389004929621125
+  },
+  "n_trials": 15,
+  "stop_log_loss": 0.30086841374740925,
+  "n_features": 276
+}

@@ -1,0 +1,142 @@
+% ─────────────────────────────────────────────
+\section{Domain Integration}
+\label{sec:domain}
+% ─────────────────────────────────────────────
+
+This section describes how the models of the six workshops fit together in the retention domain, what the results mean for a retention campaign, and how the whole system was moved to the intensive care domain of Workshop~6. Table~\ref{tab:domain_map} summarises the role of each component in the two domains.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The same system in the two domains. Every component of the KKBox system has an ICU counterpart with the same position in the game and, for the agents, the same network layout.}
+\label{tab:domain_map}
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+Component & KKBox (retention) & ICU (PhysioNet 2012) \\
+\midrule
+Episode & One manual-renewal subscriber & One ICU stay, first 48 hours \\
+Outcome & Churn within 30 days of expiry & In-hospital death \\
+Judge (W1) & XGBoost churn probability, 48 features & XGBoost mortality risk (AUROC 0.873), recomputed every 6 hours \\
+Trajectory (W2) & Weekly LSTM: next-week listening level and direction & GRU mortality risk and its change since the last decision \\
+Representation (W4) & VAE code, 8 values & Autoencoder code, 16 values \\
+Generative model (W5) & Synthetic customers for the LSTM (Section~\ref{sec:exp_ablation}) & Not used \\
+Learning agent & Retention agent: five campaigns or nothing & Alert agent: five escalating alerts or wait \\
+Responding agent & Customer agent: accept or reject the offer & Clinician agent: attend or ignore the alert \\
+Favourable / justified & Rules on the customer's logs & Rules on the risk, its trend, lactate recency and coma score \\
+Reward of the learning agent & Drop in churn probability net of cost & Value of reaching a patient who later dies, minus alert costs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The workshop models in the retention domain}
+\label{sec:domain_kkbox}
+
+Each workshop contributes one piece, and each piece answers a different business question. The Workshop~1 classifier tells the campaign who is likely to churn and, inside the simulator, whether an offer changed that. The Workshop~2 LSTM tells it whether the customer's listening is heading up or down, and the Workshop~4 autoencoder gives a short description of the customer. The Workshop~3 agents turn these signals into a decision, and the customer agent adds the customer's side: an offer only matters if the customer takes it.
+
+The ablation of Section~\ref{sec:exp_ablation} shows how the pieces combine. The deep-learning models are useful as a compression of the customer: with their 14 values the retention agent does as well as or better than with the 49 raw features. They are useless when they are simply appended to raw features of a much larger scale, because the agent then ignores them. The generative model of Workshop~5 could enter only as training data for the LSTM, and there it made the forecast slightly worse and the policy no different.
+
+\paragraph{What the results mean for a campaign.} Against the customer agent, the best policy (PPO with variant 6) lowers the churn probability by 0.018 per customer on average, before costs. Read literally, a campaign that follows it on 100 manual-renewal customers like those of the test pools would prevent about 1.8 churns, against 1.5 for the rule that always sends the cheapest valid offer, while sending offers to about three quarters of the customers instead of all of them. These numbers come from the simulator, and three of its assumptions limit how far they can be taken. First, the effect of an offer is the change in the judge's prediction after extra days of listening are written into the logs, so it assumes both that the offer produces that listening and that the judge's response to listening is causal. Second, the customer's reaction comes from a utility we designed, not from observed responses to campaigns, which the KKBox data do not contain. Third, the costs are relative weights, not prices. A campaign team could use the system to rank offers and customers and to test campaign rules before running them, but the size of the effect would have to be measured in a controlled experiment with real customers.
+
+The failure analysis (Section~\ref{sec:exp_failures}) also has a direct reading for the business. For 42\,\% of the manual-renewal customers the current catalogue only offers content re-engagement, which these customers rarely accept, and one accepted offer in five has no effect because the customer already listens every day. Both are limits of the catalogue that no policy can remove, and they point to the offers a campaign team would need to design.
+
+\subsection{The intensive care environment}
+\label{sec:domain_icu}
+
+The project brief suggests patient retention as the medical version of the game, but the PhysioNet 2012 data \cite{silva2012physionet} contain no information about patients leaving a provider (Section~\ref{sec:bg_medical}). We kept the structure of the game and changed its content: the learning agent decides whether to alert the care team about a patient, and the responding agent is a clinician who decides whether to act on the alert. The code is in \texttt{workshops/wfinal/medical}, and the Workshop~6 models are only read.
+
+\paragraph{Data and state.} The data hold 12{,}000 adult ICU stays, split as in Workshop~6 into 5{,}600 stays for training, 1{,}200 for early stopping and validation, 1{,}200 for tuning and 4{,}000 for testing (set C); 14\,\% of the patients die in hospital. The agent decides every six hours during the first 48 hours, eight decisions per stay, and at each decision it sees only data measured before that hour. Its observation mirrors the deep-learning observation of KKBox (variant 6). It contains the Workshop~1 XGBoost mortality risk recomputed on the data so far, the risk of the best Workshop~6 sequence model (a GRU with the Workshop~2 architecture) and its change since the last decision, the 16-value code of the Workshop~4 autoencoder, and the time of the decision. The risks enter as logits divided by four, so that their scale matches the other inputs.
+
+\paragraph{Alerts.} Table~\ref{tab:icu_actions} lists the six actions. They keep the order of the KKBox actions, so that the output layer of the retention network can be copied: the cheapest offer becomes the mildest alert and ``do nothing'' becomes ``wait''. Each alert has a cost for raising it, which stands for staff time and alarm fatigue \cite{cvach2012}, and a benefit that counts only if the patient dies, the alert is attended and it raises the highest level of care the patient has reached so far. The benefit is discounted by how late in the 48 hours the alert comes. A death that never reached a physician review costs a penalty of 1 at the end of the stay. The costs make escalation pay only above a clinically sensible risk: a physician review is worth raising when the mortality risk exceeds about 0.18, and the rapid response team when it exceeds about 0.25. With lower costs, alerting every patient was the best policy, and the agent learned exactly that.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Actions of the ICU alert agent and their KKBox counterparts. Cost is paid whenever the alert is raised; benefit counts only for patients who die; the static clinician attends with the given probability, multiplied by 0.85 for every alert already raised in the stay.}
+\label{tab:icu_actions}
+\begin{tabular}{llcccc}
+\toprule
+Alert & KKBox counterpart & Level & Cost & Benefit & Attended (static) \\
+\midrule
+Passive chart flag & Content re-engagement & 1 & 0.01 & 0.10 & 0.40 \\
+Increase vital-sign frequency & Reactivate dormant & 2 & 0.03 & 0.25 & 0.70 \\
+Order extra labs (lactate, blood gas) & Trend recovery & 3 & 0.06 & 0.40 & 0.80 \\
+Attending physician review & Completion booster & 4 & 0.30 & 0.70 & 0.85 \\
+Rapid response / ICU consult & Listening intensifier & 5 & 0.50 & 1.00 & 0.95 \\
+Wait & Do nothing & 0 & 0 & 0 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This reward never claims that an alert changes what happens to the patient. Its benefit comes from the recorded outcome, so the simulation avoids the main pitfall of reinforcement learning on observational health data, which is to estimate the effect of treatments that were never given \cite{gottesman2019}. What it rewards is early and proportionate attention to the patients who turned out to be at risk.
+
+\paragraph{The clinician agent.} The clinician is the KKBox customer agent moved to the ICU. Whether an alert is justified follows a clinical rule on the information available at the decision hour: a chart flag is justified when the risk is rising, more frequent vital signs when the risk is at least 0.10, extra labs when it is at least 0.15 and no lactate was measured in the last 12 hours, a physician review when it is at least 0.20, and the rapid response team when it is at least 0.40 or the Glasgow coma score is 8 or less. The clinician's utility uses the constants of the customer agent: attending a justified alert gains, attending an unjustified one wastes time, and ignoring a justified alert is penalised. Its observation has the same 58-value layout as the customer agent's, with 48 patient values in place of the 48 customer features, the five-alert code in place of the offer code, and five context values, the first of which is the ``justified'' indicator in the position of the ``favourable'' indicator. Because the layout is the same, the KKBox network can be reused unchanged.
+
+\subsection{Transfer from KKBox}
+\label{sec:domain_transfer}
+
+We test four ways of initialising each ICU agent, the same design that Workshop~6 used for transferring its sequence model: from scratch (T0); a random network whose hidden layers are frozen, as a control for the effect of freezing (T0-frozen); the KKBox network with its hidden layers frozen (T1-frozen); and the KKBox network fine-tuned after a warm-up with the hidden layers frozen (T1-fine-tune). Only the input layer is always new, because the KKBox and ICU inputs have different meanings; the hidden layers and the heads are copied. Each arm is trained with five seeds under the stopping rule of Section~\ref{sec:design_training}. The training follows the order used in KKBox: the clinician agent first, then the alert agent against the best clinician on validation (a clinician trained from scratch, seed 114), and finally every alert policy is tested on set C with both the clinician agent and a static clinician. As references we use waiting always, random alerts, a threshold on the XGBoost risk and a threshold on the SAPS-I severity score \cite{legall1984saps}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_icu_curves.pdf}
+\caption{Learning curves in the ICU (validation, mean of five seeds) for the four initialisations. Left: clinician agent. Middle: clinician agent with the ``justified'' indicator set to zero. Right: alert agent trained against the selected clinician agent.}
+\label{fig:icu_curves}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Clinician agent: expected utility per decision on the validation stays before any ICU training (zero-shot), after 1{,}000 episodes and at the best checkpoint, with and without the ``justified'' indicator (mean of five seeds); agreement with the justified rule on the test stays.}
+\label{tab:icu_clinician}
+\begin{tabular}{lccccc}
+\toprule
+Initialisation & Zero-shot & 1{,}000 episodes & Best & Test agreement (\%) & Best, no indicator \\
+\midrule
+T0, from scratch & $-0.014$ & 0.048 & 0.087 & 100.0 & 0.056 \\
+T0-frozen (control) & $-0.014$ & $-0.006$ & 0.056 & 83.6 & 0.054 \\
+T1-frozen (KKBox) & 0.055 & 0.067 & 0.073 & 92.7 & 0.047 \\
+T1-fine-tune (KKBox) & 0.055 & 0.067 & 0.086 & 99.7 & 0.052 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The clinician agent transfers, through one input.} Before any ICU training, the clinician initialised from the KKBox customer agent has an expected utility of $+0.055$ per decision, against $-0.014$ from scratch, in all five seeds (Table~\ref{tab:icu_clinician} and Figure~\ref{fig:icu_curves}). At 1{,}000 episodes it is still ahead ($+0.019$, five of five seeds), and the frozen KKBox network beats the frozen random control by $+0.072$, so the gain comes from the weights and not from freezing. With full training the advantage disappears. The clinician trained from scratch reaches 0.087 and agrees with the justified rule on every test decision, the fine-tuned KKBox clinician reaches 0.086, and the frozen KKBox clinician stops at 0.073.
+
+The ablation explains the transfer. When the ``justified'' indicator is set to zero, the clinician has to infer from the patient's values whether an alert is justified, and the KKBox head start falls from $+0.069$ to $+0.002$. Worse, at 1{,}000 episodes the KKBox clinician is now behind the one trained from scratch ($-0.034$, zero of five seeds), and it stays behind at its best checkpoint. What the KKBox network brings is the habit of accepting when the indicator in that input position is on. It knows nothing useful about patients, and its customer branch slows learning when the patient values have to be read.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Alert agent on the 4{,}000 test stays (mean of five seeds): return, sensitivity (deaths that reached a physician review before death), false alarms (survivors escalated to a physician review) and share of alerts attended. Left: with the static clinician (the retention agent alone). Right: in the full system with the clinician agent.}
+\label{tab:icu_alert}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc|cccc}
+\toprule
+& \multicolumn{3}{c|}{Static clinician} & \multicolumn{4}{c}{Clinician agent} \\
+Policy & Return & Sens.\ (\%) & F.A.\ (\%) & Return & Sens.\ (\%) & F.A.\ (\%) & Attended (\%) \\
+\midrule
+T0, from scratch & $-0.118$ & 36 & 6.7 & $-0.112$ & 45 & 7.7 & 74 \\
+T0-frozen (control) & $-0.115$ & 32 & 5.6 & $-0.110$ & 41 & 6.6 & 84 \\
+T1-frozen (KKBox) & $-0.117$ & 31 & 5.6 & $-0.110$ & 40 & 6.2 & 75 \\
+T1-fine-tune (KKBox) & $-0.129$ & 15 & 2.4 & $-0.124$ & 22 & 2.9 & 76 \\
+\midrule
+Wait & $-0.146$ & 0 & 0.0 & $-0.146$ & 0 & 0.0 & -- \\
+Random alerts & $-0.713$ & 81 & 83.6 & $-0.994$ & 71 & 35.5 & 24 \\
+SAPS-I threshold & $-0.141$ & 6 & 1.4 & $-0.147$ & 6 & 1.0 & 41 \\
+XGBoost threshold (W1) & $-0.098$ & 64 & 19.7 & $-0.082$ & 65 & 20.8 & 95 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The alert agent does not transfer.} With the static clinician, the alert agent initialised from the KKBox retention agent ends where the one trained from scratch ends ($-0.117$ against $-0.118$, $p = 0.84$), and fine-tuning makes it worse ($-0.129$). Early in training the KKBox weights hurt: after 250 episodes the KKBox-initialised agent has a validation return of $-0.446$ against $-0.165$ from scratch, because the copied policy head gives 43 to 71\,\% of its decisions to the third action, which was the most rewarding offer in KKBox (the trend-recovery push) and is the extra-labs alert in the ICU. The full system gives the same picture. Against the clinician agent the KKBox-initialised alert agent earns $-0.110$ against $-0.112$ from scratch ($p = 0.25$), and fine-tuning again does worst.
+
+\paragraph{The clinician agent changes the value of the alert policies.} Every learned alert policy earns more with the clinician agent than with the static clinician (about $-0.110$ against $-0.117$) and detects more deaths (the agent trained from scratch goes from 36 to 45\,\%), because the clinician agent attends the alerts that are justified. The same clinician makes random alerts and the SAPS-I threshold worse: it rarely attends a rapid-response alert for a low-risk patient, and since the stay only ends when that alert is attended, these policies keep alerting and paying for it. The XGBoost threshold gains the most ($-0.098$ to $-0.082$), partly by construction, since the clinician's rule uses the same XGBoost risk that triggers that policy.
+
+\paragraph{No learned alert policy reaches the threshold.} The best alert agents wait in 93 to 98\,\% of the decisions and detect 40 to 45\,\% of the deaths, while the threshold on the Workshop~1 risk detects 65\,\% at the price of more false alarms and earns more ($-0.082$ against $-0.110$). The agent's caution comes from the reward: an alert costs something for every patient, while its benefit only appears for the 14\,\% who die, and the agent learns to raise alerts only when it is quite sure. A threshold policy encodes the decision boundary directly and needs no exploration to find it.
+
+\subsection{What the integration shows}
+\label{sec:domain_lessons}
+
+The same code and the same game run in both domains, and the components of the six workshops keep their roles: a judge, a trajectory model, a representation, two agents. Moving the agents between domains taught us three things. A network trained in one domain transfers only what is literally shared with the new one, and in our case that was the position of one indicator in the clinician's input. A policy whose actions keep their order but change their meaning starts from the wrong choice, as the alert agent did with the extra-labs alert. And a simple rule on a good risk model, the Workshop~1 XGBoost in both domains, is a strong baseline that a learned policy must beat before it is worth deploying. In KKBox the best learned policies beat that kind of rule against both customers; in the ICU, with sparse and delayed benefits, none did.
+
+The medical results rest on assumptions that a clinical team would have to revise: the alert costs, the benefit of each level of care and the rules that make an alert justified were set by us to produce sensible behaviour, not taken from clinical guidelines or measured. The simulation evaluates attention to patients at risk, not the effect of the alerts on outcomes, and any claim about outcomes would require a prospective study.

@@ -1,0 +1,70 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/.venv, got /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/../../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/.venv, got /home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/../../.venv
+Stage 1 | clinician agent | source customer_agent_ppo.pt
+
+== clinician T0 seed 110
+{'arm': 'T0', 'seed': 110, 'zero_shot_utility': -0.014, 'zero_shot_agreement': 0.7535, 'best_val_utility': 0.0868, 'best_episode': 12000, 'episodes': 12000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0859 at episode 6000)', 'minutes': 0.4231, 'val_at_1000': 0.0544, 'val_at_3000': 0.0829, 'val_at_5000': 0.0834, 'val_at_10000': 0.0866, 'test_val_utility': 0.0832, 'test_val_std': 0.1399, 'test_agreement': 1.0, 'test_attend_if_justified': 0.9496, 'test_attend_if_unjustified': 0.0502}
+
+== clinician T0_frozen seed 110
+{'arm': 'T0_frozen', 'seed': 110, 'zero_shot_utility': -0.014, 'zero_shot_agreement': 0.7535, 'best_val_utility': 0.0558, 'best_episode': 15000, 'episodes': 16000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0544 at episode 10000)', 'minutes': 0.4963, 'val_at_1000': -0.0033, 'val_at_3000': 0.0402, 'val_at_5000': 0.0495, 'val_at_10000': 0.0544, 'test_val_utility': 0.0525, 'test_val_std': 0.1448, 'test_agreement': 0.8375, 'test_attend_if_justified': 0.8335, 'test_attend_if_unjustified': 0.2161}
+
+== clinician T1_frozen seed 110
+{'arm': 'T1_frozen', 'seed': 110, 'zero_shot_utility': 0.0555, 'zero_shot_agreement': 0.695, 'best_val_utility': 0.0735, 'best_episode': 11000, 'episodes': 15000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0720 at episode 9000)', 'minutes': 0.4662, 'val_at_1000': 0.0633, 'val_at_3000': 0.0703, 'val_at_5000': 0.0708, 'val_at_10000': 0.072, 'test_val_utility': 0.0683, 'test_val_std': 0.1403, 'test_agreement': 0.9255, 'test_attend_if_justified': 0.8579, 'test_attend_if_unjustified': 0.113}
+
+== clinician T1_finetune seed 110
+{'arm': 'T1_finetune', 'seed': 110, 'zero_shot_utility': 0.0555, 'zero_shot_agreement': 0.695, 'best_val_utility': 0.0859, 'best_episode': 22000, 'episodes': 22000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0850 at episode 16000)', 'minutes': 0.7388, 'val_at_1000': 0.0633, 'val_at_3000': 0.0703, 'val_at_5000': 0.0708, 'val_at_10000': 0.0806, 'test_val_utility': 0.082, 'test_val_std': 0.1405, 'test_agreement': 0.9935, 'test_attend_if_justified': 0.9483, 'test_attend_if_unjustified': 0.0639}
+
+== clinician T0 seed 111
+{'arm': 'T0', 'seed': 111, 'zero_shot_utility': -0.0142, 'zero_shot_agreement': 0.7035, 'best_val_utility': 0.0868, 'best_episode': 12000, 'episodes': 12000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0857 at episode 6000)', 'minutes': 0.4189, 'val_at_1000': 0.047, 'val_at_3000': 0.0793, 'val_at_5000': 0.084, 'val_at_10000': 0.0868, 'test_val_utility': 0.0833, 'test_val_std': 0.14, 'test_agreement': 1.0, 'test_attend_if_justified': 0.9498, 'test_attend_if_unjustified': 0.0501}
+
+== clinician T0_frozen seed 111
+{'arm': 'T0_frozen', 'seed': 111, 'zero_shot_utility': -0.0142, 'zero_shot_agreement': 0.7035, 'best_val_utility': 0.056, 'best_episode': 18000, 'episodes': 18000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0550 at episode 12000)', 'minutes': 0.5545, 'val_at_1000': -0.0061, 'val_at_3000': 0.0249, 'val_at_5000': 0.0442, 'val_at_10000': 0.0524, 'test_val_utility': 0.052, 'test_val_std': 0.145, 'test_agreement': 0.8355, 'test_attend_if_justified': 0.8298, 'test_attend_if_unjustified': 0.2155}
+
+== clinician T1_frozen seed 111
+{'arm': 'T1_frozen', 'seed': 111, 'zero_shot_utility': 0.0542, 'zero_shot_agreement': 0.692, 'best_val_utility': 0.0721, 'best_episode': 6000, 'episodes': 11000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0711 at episode 5000)', 'minutes': 0.3447, 'val_at_1000': 0.0682, 'val_at_3000': 0.069, 'val_at_5000': 0.0711, 'val_at_10000': 0.0721, 'test_val_utility': 0.068, 'test_val_std': 0.1412, 'test_agreement': 0.9223, 'test_attend_if_justified': 0.8649, 'test_attend_if_unjustified': 0.125}
+
+== clinician T1_finetune seed 111
+{'arm': 'T1_finetune', 'seed': 111, 'zero_shot_utility': 0.0542, 'zero_shot_agreement': 0.692, 'best_val_utility': 0.0862, 'best_episode': 22000, 'episodes': 24000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0857 at episode 18000)', 'minutes': 0.819, 'val_at_1000': 0.0682, 'val_at_3000': 0.069, 'val_at_5000': 0.0711, 'val_at_10000': 0.0796, 'test_val_utility': 0.0825, 'test_val_std': 0.1403, 'test_agreement': 0.9975, 'test_attend_if_justified': 0.949, 'test_attend_if_unjustified': 0.0584}
+
+== clinician T0 seed 112
+{'arm': 'T0', 'seed': 112, 'zero_shot_utility': -0.0149, 'zero_shot_agreement': 0.7365, 'best_val_utility': 0.0864, 'best_episode': 11000, 'episodes': 12000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0861 at episode 6000)', 'minutes': 0.4184, 'val_at_1000': 0.04, 'val_at_3000': 0.0791, 'val_at_5000': 0.0844, 'val_at_10000': 0.0861, 'test_val_utility': 0.0829, 'test_val_std': 0.1401, 'test_agreement': 0.999, 'test_attend_if_justified': 0.9495, 'test_attend_if_unjustified': 0.0533}
+
+== clinician T0_frozen seed 112
+{'arm': 'T0_frozen', 'seed': 112, 'zero_shot_utility': -0.0149, 'zero_shot_agreement': 0.7365, 'best_val_utility': 0.0541, 'best_episode': 12000, 'episodes': 16000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0533 at episode 10000)', 'minutes': 0.4998, 'val_at_1000': -0.0082, 'val_at_3000': 0.0297, 'val_at_5000': 0.0439, 'val_at_10000': 0.0533, 'test_val_utility': 0.0495, 'test_val_std': 0.146, 'test_agreement': 0.824, 'test_attend_if_justified': 0.8275, 'test_attend_if_unjustified': 0.2341}
+
+== clinician T1_frozen seed 112
+{'arm': 'T1_frozen', 'seed': 112, 'zero_shot_utility': 0.0547, 'zero_shot_agreement': 0.6965, 'best_val_utility': 0.073, 'best_episode': 9000, 'episodes': 13000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0723 at episode 7000)', 'minutes': 0.407, 'val_at_1000': 0.0676, 'val_at_3000': 0.0704, 'val_at_5000': 0.0711, 'val_at_10000': 0.073, 'test_val_utility': 0.069, 'test_val_std': 0.1398, 'test_agreement': 0.9343, 'test_attend_if_justified': 0.8582, 'test_attend_if_unjustified': 0.1059}
+
+== clinician T1_finetune seed 112
+{'arm': 'T1_finetune', 'seed': 112, 'zero_shot_utility': 0.0547, 'zero_shot_agreement': 0.6965, 'best_val_utility': 0.0865, 'best_episode': 27000, 'episodes': 27000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0862 at episode 21000)', 'minutes': 0.9134, 'val_at_1000': 0.0676, 'val_at_3000': 0.0704, 'val_at_5000': 0.0711, 'val_at_10000': 0.0798, 'test_val_utility': 0.0827, 'test_val_std': 0.1403, 'test_agreement': 0.998, 'test_attend_if_justified': 0.9495, 'test_attend_if_unjustified': 0.0566}
+
+== clinician T0 seed 113
+{'arm': 'T0', 'seed': 113, 'zero_shot_utility': -0.0141, 'zero_shot_agreement': 0.3325, 'best_val_utility': 0.0866, 'best_episode': 8000, 'episodes': 11000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0863 at episode 5000)', 'minutes': 0.3834, 'val_at_1000': 0.0537, 'val_at_3000': 0.0836, 'val_at_5000': 0.0863, 'val_at_10000': 0.0866, 'test_val_utility': 0.083, 'test_val_std': 0.1401, 'test_agreement': 1.0, 'test_attend_if_justified': 0.9495, 'test_attend_if_unjustified': 0.0525}
+
+== clinician T0_frozen seed 113
+{'arm': 'T0_frozen', 'seed': 113, 'zero_shot_utility': -0.0141, 'zero_shot_agreement': 0.3325, 'best_val_utility': 0.0585, 'best_episode': 28000, 'episodes': 29000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0577 at episode 23000)', 'minutes': 0.9001, 'val_at_1000': -0.0008, 'val_at_3000': 0.0341, 'val_at_5000': 0.0471, 'val_at_10000': 0.0527, 'test_val_utility': 0.0541, 'test_val_std': 0.1464, 'test_agreement': 0.844, 'test_attend_if_justified': 0.8434, 'test_attend_if_unjustified': 0.2102}
+
+== clinician T1_frozen seed 113
+{'arm': 'T1_frozen', 'seed': 113, 'zero_shot_utility': 0.0553, 'zero_shot_agreement': 0.6975, 'best_val_utility': 0.0723, 'best_episode': 8000, 'episodes': 14000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0723 at episode 8000)', 'minutes': 0.4415, 'val_at_1000': 0.0688, 'val_at_3000': 0.0707, 'val_at_5000': 0.0709, 'val_at_10000': 0.0723, 'test_val_utility': 0.0679, 'test_val_std': 0.1388, 'test_agreement': 0.9353, 'test_attend_if_justified': 0.8426, 'test_attend_if_unjustified': 0.1012}
+
+== clinician T1_finetune seed 113
+{'arm': 'T1_finetune', 'seed': 113, 'zero_shot_utility': 0.0553, 'zero_shot_agreement': 0.6975, 'best_val_utility': 0.0863, 'best_episode': 21000, 'episodes': 21000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0853 at episode 15000)', 'minutes': 0.707, 'val_at_1000': 0.0688, 'val_at_3000': 0.0707, 'val_at_5000': 0.0709, 'val_at_10000': 0.0806, 'test_val_utility': 0.0824, 'test_val_std': 0.1403, 'test_agreement': 0.998, 'test_attend_if_justified': 0.9485, 'test_attend_if_unjustified': 0.059}
+
+== clinician T0 seed 114
+{'arm': 'T0', 'seed': 114, 'zero_shot_utility': -0.0144, 'zero_shot_agreement': 0.6375, 'best_val_utility': 0.0868, 'best_episode': 12000, 'episodes': 13000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0863 at episode 7000)', 'minutes': 0.4558, 'val_at_1000': 0.0452, 'val_at_3000': 0.0767, 'val_at_5000': 0.0841, 'val_at_10000': 0.0864, 'test_val_utility': 0.0833, 'test_val_std': 0.1399, 'test_agreement': 1.0, 'test_attend_if_justified': 0.9497, 'test_attend_if_unjustified': 0.0501}
+
+== clinician T0_frozen seed 114
+{'arm': 'T0_frozen', 'seed': 114, 'zero_shot_utility': -0.0144, 'zero_shot_agreement': 0.6375, 'best_val_utility': 0.0539, 'best_episode': 15000, 'episodes': 16000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0527 at episode 10000)', 'minutes': 0.4988, 'val_at_1000': -0.0093, 'val_at_3000': 0.0341, 'val_at_5000': 0.0466, 'val_at_10000': 0.0527, 'test_val_utility': 0.05, 'test_val_std': 0.1423, 'test_agreement': 0.837, 'test_attend_if_justified': 0.8008, 'test_attend_if_unjustified': 0.205}
+
+== clinician T1_frozen seed 114
+{'arm': 'T1_frozen', 'seed': 114, 'zero_shot_utility': 0.0553, 'zero_shot_agreement': 0.6965, 'best_val_utility': 0.0732, 'best_episode': 7000, 'episodes': 13000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0732 at episode 7000)', 'minutes': 0.4086, 'val_at_1000': 0.0651, 'val_at_3000': 0.0696, 'val_at_5000': 0.0714, 'val_at_10000': 0.0732, 'test_val_utility': 0.0678, 'test_val_std': 0.1419, 'test_agreement': 0.919, 'test_attend_if_justified': 0.8663, 'test_attend_if_unjustified': 0.1298}
+
+== clinician T1_finetune seed 114
+{'arm': 'T1_finetune', 'seed': 114, 'zero_shot_utility': 0.0553, 'zero_shot_agreement': 0.6965, 'best_val_utility': 0.0864, 'best_episode': 23000, 'episodes': 23000, 'stop_reason': 'converged: no improvement in 6 validations (best +0.0855 at episode 17000)', 'minutes': 0.7693, 'val_at_1000': 0.0651, 'val_at_3000': 0.0696, 'val_at_5000': 0.0714, 'val_at_10000': 0.08, 'test_val_utility': 0.0827, 'test_val_std': 0.1401, 'test_agreement': 0.9988, 'test_attend_if_justified': 0.9485, 'test_attend_if_unjustified': 0.0555}
+
+              zero_shot_utility  best_val_utility  test_agreement  val_at_1000
+arm                                                                          
+T0                     -0.0143            0.0867          0.9998       0.0481
+T0_frozen              -0.0143            0.0557          0.8356      -0.0056
+T1_finetune             0.0550            0.0863          0.9972       0.0666
+T1_frozen               0.0550            0.0728          0.9273       0.0666

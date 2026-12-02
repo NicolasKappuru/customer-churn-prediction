@@ -1,0 +1,6 @@
+outcome,share,ret
+"accepted, churn reduced",0.3433,0.0487
+"accepted, no churn reduction",0.1341,-0.0031
+chose do nothing,0.224,0.0
+no offer possible,0.02,0.0
+offer rejected,0.2786,0.0

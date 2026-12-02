@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import csv
 import io
 import random
@@ -26,6 +27,8 @@ for _path in (str(W3_ROOT), str(W3_ROOT / "environment")):
         sys.path.insert(0, _path)
 
 from agent.retention_agent_dqn import RetentionDQNAgent, RetentionDQNConfig
+from constants import RUN_TAG
+from stopping import StopRule, TrainingMonitor
 from environment.env import KKBoxRetentionEnv
 
 
@@ -37,7 +40,7 @@ EPSILON_MIN   = 0.05
 LOG_INTERVAL  = 100
 VALIDATION_SEED = 0
 TRAINING_CUSTOMER_FRACTION = 0.80
-CHECKPOINT_PATH = W3_ROOT / "checkpoints" / "retention_agent_dqn_static.pt"
+CHECKPOINT_PATH = W3_ROOT / "checkpoints" / f"retention_agent_dqn{RUN_TAG}_static.pt"
 RUNS_DIR        = W3_ROOT / "runs"
 CSV_DIR         = RUNS_DIR / "csv"
 
@@ -56,6 +59,7 @@ CONFIGURATIONS = (
 class ValidationResult:
     mean_return: float
     mean_episode_length: float
+    std_return: float
     action_counts: dict[int, int]
 
 
@@ -112,6 +116,7 @@ def _evaluate_agent(
 ) -> ValidationResult:
     random.seed(seed)
     np.random.seed(seed)
+    env._rng = np.random.default_rng(seed)   # acceptance draws: same luck in every validation
     returns: list[float] = []
     lengths: list[int] = []
     action_counts = {action: 0 for action in range(agent.config.action_size)}
@@ -138,6 +143,7 @@ def _evaluate_agent(
     return ValidationResult(
         mean_return=float(np.mean(returns)),
         mean_episode_length=float(np.mean(lengths)),
+        std_return=float(np.std(returns)),
         action_counts=action_counts,
     )
 
@@ -233,7 +239,7 @@ def _run_dqn_validation(
             f"Saved new best checkpoint "
             f"(validation return={best_validation_return:+.4f})."
         )
-    return validation.mean_return, best_validation_return
+    return validation.mean_return, best_validation_return, validation.std_return
 
 
 def _train_dqn_config(
@@ -247,8 +253,21 @@ def _train_dqn_config(
     config_seed: int,
     best_validation_return: float,
     checkpoint: Path,
+    early_stop: bool = False,
 ) -> tuple[dict[str, float | str], float]:
-    """Train one configuration. Returns (result_dict, updated_best_validation_return)."""
+    """Train one configuration. Returns (result_dict, updated_best_validation_return).
+
+    With ``early_stop`` ``episodes_per_config`` is a cap: training stops when the
+    validation return converges or diverges (see train/stopping.py).
+    """
+    # No stop decision before exploration ends (epsilon reaches EPSILON_MIN):
+    # 299 / 598 / 2 995 episodes for decay 0.990 / 0.995 / 0.999.
+    explore_episodes = math.ceil(math.log(EPSILON_MIN / EPSILON_START) / math.log(config.epsilon_decay))
+    monitor = (TrainingMonitor(validation_episodes,
+                               StopRule(min_episodes=max(StopRule().min_episodes, explore_episodes)))
+               if early_stop else None)
+    stop_reason = "budget"
+    episodes_run = 0
     agent = RetentionDQNAgent(config=config)
     epsilon = EPSILON_START
     rolling_returns: list[float] = []
@@ -260,7 +279,8 @@ def _train_dqn_config(
     print(f"  lr={config.learning_rate} | epsilon_decay={config.epsilon_decay} | weight_decay={config.weight_decay}")
 
     CSV_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = CSV_DIR / f"retention_dqn_{config_name}.csv"
+    (RUNS_DIR / "plots").mkdir(parents=True, exist_ok=True)
+    csv_path = CSV_DIR / f"retention_dqn{RUN_TAG}_{config_name}.csv"
     with open(csv_path, "w", newline="") as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(["episode", "return", "mean_return_100", "epsilon", "validation_return"])
@@ -270,6 +290,9 @@ def _train_dqn_config(
                 agent, training_env, config_seed, episode, epsilon,
             )
             epsilon = result.epsilon
+            episodes_run = episode
+            if monitor is not None and stop_reason == "budget":
+                stop_reason = monitor.check_loss(last_loss) or "budget"
             rolling_returns.append(result.episode_return)
             mean_100 = float(np.mean(rolling_returns[-100:]))
 
@@ -282,10 +305,12 @@ def _train_dqn_config(
 
             val_return_csv = ""
             if episode % validation_interval == 0 or episode == episodes_per_config:
-                val_return, best_validation_return = _run_dqn_validation(
+                val_return, best_validation_return, val_std = _run_dqn_validation(
                     agent, validation_env, config_name, episode, config_seed,
                     validation_episodes, best_validation_return, checkpoint,
                 )
+                if monitor is not None and stop_reason == "budget":
+                    stop_reason = monitor.update(episode, val_return, val_std) or "budget"
                 validation_episodes_completed += validation_episodes
                 val_return_csv = f"{val_return:.6f}"
                 if val_return > config_best_return:
@@ -295,6 +320,9 @@ def _train_dqn_config(
             writer.writerow([episode, f"{result.episode_return:.6f}",
                              f"{mean_100:.6f}", f"{epsilon:.6f}", val_return_csv])
             csv_file.flush()
+            if stop_reason != "budget":
+                print(f"  [{config_name}] stop at episode {episode}: {stop_reason}")
+                break
 
     return (
         {
@@ -302,13 +330,23 @@ def _train_dqn_config(
             "best_validation_return": config_best_return,
             "best_validation_episode": float(config_best_episode),
             "validation_episodes": float(validation_episodes_completed),
+            "episodes_run": float(episodes_run),
+            "stop_reason": stop_reason,
         },
         best_validation_return,
     )
 
 
+def _write_training_summary(checkpoint: Path, results: list, early_stop: bool) -> None:
+    """Per-configuration stop reasons and lengths, next to the checkpoint (read by the ablation runner)."""
+    import json
+    summary = {"early_stop": early_stop, "configurations": results,
+               "episodes_total": int(sum(float(r.get("episodes_run", 0)) for r in results))}
+    Path(str(checkpoint) + ".train.json").write_text(json.dumps(summary, indent=2, default=str))
+
+
 def _plot_best_config(best_config_name: str) -> None:
-    csv_path = CSV_DIR / f"retention_dqn_{best_config_name}.csv"
+    csv_path = CSV_DIR / f"retention_dqn{RUN_TAG}_{best_config_name}.csv"
     if not csv_path.exists():
         return
     df = pd.read_csv(csv_path)
@@ -324,7 +362,7 @@ def _plot_best_config(best_config_name: str) -> None:
     ax.legend()
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    out = RUNS_DIR / "retention_dqn_best.png"
+    out = RUNS_DIR / "plots" / f"retention_dqn{RUN_TAG}_best.png"
     fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"Learning curve saved: {out}")
@@ -355,6 +393,7 @@ def train_dqn(
     checkpoint_path: str | Path = CHECKPOINT_PATH,
     customer_mode: str = "static",
     customer_checkpoint: str = str(W3_ROOT / "checkpoints" / "customer_agent_ppo.pt"),
+    early_stop: bool = False,
 ) -> list[dict[str, float | str]]:
     """Train each configured agent and save the highest-validation-return model."""
     if episodes_per_config <= 0:
@@ -388,12 +427,14 @@ def train_dqn(
                 config_name, config, training_env, validation_env,
                 episodes_per_config, validation_interval, validation_episodes,
                 config_seed, best_validation_return, checkpoint,
+                early_stop=early_stop,
             )
             if float(result["best_validation_return"]) >= best_validation_return:
                 best_config_name = config_name
             summary.append(result)
 
         _print_summary(summary, checkpoint)
+        _write_training_summary(checkpoint, summary, early_stop)
         _plot_best_config(best_config_name)
         return summary
     finally:
@@ -442,6 +483,12 @@ def main() -> None:
         default=str(W3_ROOT / "checkpoints" / "customer_agent_ppo.pt"),
         help="Path to the customer agent checkpoint (used when --customer=agent).",
     )
+    parser.add_argument(
+        "--early-stop",
+        action="store_true",
+        help="Treat --episodes as a cap and stop each configuration when the validation "
+             "return converges or diverges (train/stopping.py).",
+    )
     arguments = parser.parse_args()
 
     if arguments.customer == "agent":
@@ -462,6 +509,7 @@ def main() -> None:
         checkpoint_path=checkpoint_path,
         customer_mode=arguments.customer,
         customer_checkpoint=arguments.customer_checkpoint,
+        early_stop=arguments.early_stop,
     )
 
 

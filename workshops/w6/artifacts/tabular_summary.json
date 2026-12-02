@@ -1,0 +1,35 @@
+{
+  "B1_SAPS-I": {
+    "stop_log_loss": 0.39365597041434236
+  },
+  "B2_SOFA": {
+    "stop_log_loss": 0.3914428652973249
+  },
+  "M1_logistic": {
+    "stop_log_loss": 0.30086841374740925,
+    "best_params": {
+      "C": 0.0039389004929621125
+    }
+  },
+  "M2_random_forest": {
+    "stop_log_loss": 0.31056647085920613,
+    "best_params": {
+      "n_estimators": 400,
+      "max_depth": 17,
+      "min_samples_leaf": 8,
+      "max_features": 0.23781117633824844
+    }
+  },
+  "M3_xgboost": {
+    "stop_log_loss": 0.29066339135169983,
+    "best_params": {
+      "learning_rate": 0.06179516725822418,
+      "max_depth": 6,
+      "min_child_weight": 1.8357149297223825,
+      "subsample": 0.6201110675820483,
+      "colsample_bytree": 0.5453415329984235,
+      "reg_lambda": 3.071070455286759,
+      "reg_alpha": 2.4485657160448913
+    }
+  }
+}

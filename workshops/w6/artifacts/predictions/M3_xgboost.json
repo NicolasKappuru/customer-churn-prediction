@@ -1,0 +1,16 @@
+{
+  "family": "tabular (W1)",
+  "best_params": {
+    "learning_rate": 0.06179516725822418,
+    "max_depth": 6,
+    "min_child_weight": 1.8357149297223825,
+    "subsample": 0.6201110675820483,
+    "colsample_bytree": 0.5453415329984235,
+    "reg_lambda": 3.071070455286759,
+    "reg_alpha": 2.4485657160448913
+  },
+  "n_trials": 40,
+  "stop_log_loss": 0.29066339135169983,
+  "n_features": 276,
+  "best_iteration": 159
+}

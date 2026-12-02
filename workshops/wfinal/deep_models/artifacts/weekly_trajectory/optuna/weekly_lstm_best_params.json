@@ -1,0 +1,8 @@
+{
+  "layer_dim": 3,
+  "hidden_dim": 64,
+  "lr": 0.0005955756138905331,
+  "weight_decay": 1.451358204302399e-05,
+  "batch_size": 512,
+  "head": "w2"
+}

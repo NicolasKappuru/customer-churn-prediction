@@ -27,6 +27,8 @@ for _path in (str(W3_ROOT), str(W3_ROOT / "environment")):
         sys.path.insert(0, _path)
 
 from agent.retention_agent_ppo import RetentionPPOAgent, RetentionPPOConfig, PPOTransition
+from constants import RUN_TAG
+from stopping import TrainingMonitor
 from environment.constants import ACTION_DEFINITIONS
 from environment.env import KKBoxRetentionEnv
 
@@ -38,7 +40,7 @@ ROLLOUT_EPISODES = 16
 LOG_INTERVAL = 100
 VALIDATION_SEED = 0
 TRAINING_CUSTOMER_FRACTION = 0.80
-CHECKPOINT_PATH = W3_ROOT / "checkpoints" / "retention_agent_ppo_static.pt"
+CHECKPOINT_PATH = W3_ROOT / "checkpoints" / f"retention_agent_ppo{RUN_TAG}_static.pt"
 RUNS_DIR        = W3_ROOT / "runs"
 CSV_DIR         = RUNS_DIR / "csv"
 
@@ -119,6 +121,7 @@ def _evaluate_agent(
 ) -> ValidationResult:
     random.seed(seed)
     np.random.seed(seed)
+    env._rng = np.random.default_rng(seed)   # acceptance draws: same luck in every validation
     returns: list[float] = []
     lengths: list[int] = []
     action_counts = {action: 0 for action in range(agent.config.action_size)}
@@ -267,7 +270,7 @@ def _run_ppo_validation(
             f"Saved new best checkpoint "
             f"(validation return={best_validation_return:+.4f})."
         )
-    return validation.mean_return, best_validation_return
+    return validation.mean_return, best_validation_return, validation.std_return
 
 
 def _train_ppo_config(
@@ -282,9 +285,17 @@ def _train_ppo_config(
     config_seed: int,
     best_validation_return: float,
     checkpoint: Path,
+    early_stop: bool = False,
 ) -> tuple[dict[str, float | str], float]:
-    """Train one configuration. Returns (result_dict, updated_best_validation_return)."""
+    """Train one configuration. Returns (result_dict, updated_best_validation_return).
+
+    With ``early_stop`` ``episodes_per_config`` is a cap: training stops when the
+    validation return converges or diverges (see train/stopping.py).
+    """
     agent = RetentionPPOAgent(config=config)
+    monitor = TrainingMonitor(validation_episodes) if early_stop else None
+    stop_reason = "budget"
+    episodes_run = 0
     rollout: list[PPOTransition] = []
     config_best_return = float("-inf")
     config_best_episode = 0
@@ -298,7 +309,8 @@ def _train_ppo_config(
     print(f"  lr={config.learning_rate} | weight_decay={config.weight_decay}")
 
     CSV_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = CSV_DIR / f"retention_ppo_{config_name}.csv"
+    (RUNS_DIR / "plots").mkdir(parents=True, exist_ok=True)
+    csv_path = CSV_DIR / f"retention_ppo{RUN_TAG}_{config_name}.csv"
     with open(csv_path, "w", newline="") as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(["episode", "return", "mean_return_100",
@@ -312,9 +324,14 @@ def _train_ppo_config(
             episode_returns.append(result.episode_return)
             mean_100 = float(np.mean(episode_returns[-100:]))
 
+            episodes_run = episode
             if len(rollout) >= rollout_episodes:
                 losses = agent.update(rollout)
                 rollout.clear()
+                if monitor is not None:
+                    reason = monitor.check_loss(losses)
+                    if reason:
+                        stop_reason = reason
 
             if episode % LOG_INTERVAL == 0 or episode == 1:
                 _log_ppo_progress(
@@ -331,10 +348,12 @@ def _train_ppo_config(
                 if rollout:
                     losses = agent.update(rollout)
                     rollout.clear()
-                val_return, best_validation_return = _run_ppo_validation(
+                val_return, best_validation_return, val_std = _run_ppo_validation(
                     agent, validation_env, config_name, episode, config_seed,
                     validation_episodes, best_validation_return, checkpoint,
                 )
+                if monitor is not None and stop_reason == "budget":
+                    stop_reason = monitor.update(episode, val_return, val_std) or "budget"
                 validation_checks += 1
                 val_return_csv = f"{val_return:.6f}"
                 if val_return > config_best_return:
@@ -347,6 +366,9 @@ def _train_ppo_config(
             writer.writerow([episode, f"{result.episode_return:.6f}", f"{mean_100:.6f}",
                              policy_csv, value_csv, entropy_csv, val_return_csv])
             csv_file.flush()
+            if stop_reason != "budget":
+                print(f"  [{config_name}] stop at episode {episode}: {stop_reason}")
+                break
 
     return (
         {
@@ -354,13 +376,23 @@ def _train_ppo_config(
             "best_validation_return": config_best_return,
             "best_validation_episode": float(config_best_episode),
             "validation_checks": float(validation_checks),
+            "episodes_run": float(episodes_run),
+            "stop_reason": stop_reason,
         },
         best_validation_return,
     )
 
 
+def _write_training_summary(checkpoint: Path, results: list, early_stop: bool) -> None:
+    """Per-configuration stop reasons and lengths, next to the checkpoint (read by the ablation runner)."""
+    import json
+    summary = {"early_stop": early_stop, "configurations": results,
+               "episodes_total": int(sum(float(r.get("episodes_run", 0)) for r in results))}
+    Path(str(checkpoint) + ".train.json").write_text(json.dumps(summary, indent=2, default=str))
+
+
 def _plot_best_config(best_config_name: str) -> None:
-    csv_path = CSV_DIR / f"retention_ppo_{best_config_name}.csv"
+    csv_path = CSV_DIR / f"retention_ppo{RUN_TAG}_{best_config_name}.csv"
     if not csv_path.exists():
         return
     df = pd.read_csv(csv_path)
@@ -377,7 +409,7 @@ def _plot_best_config(best_config_name: str) -> None:
     ax1.legend()
     ax1.grid(alpha=0.3)
     fig1.tight_layout()
-    out1 = RUNS_DIR / "retention_ppo_best_return.png"
+    out1 = RUNS_DIR / "plots" / f"retention_ppo{RUN_TAG}_best_return.png"
     fig1.savefig(out1, dpi=150)
     plt.close(fig1)
     print(f"Learning curve saved: {out1}")
@@ -398,7 +430,7 @@ def _plot_best_config(best_config_name: str) -> None:
     ax2.legend()
     ax2.grid(alpha=0.3)
     fig2.tight_layout()
-    out2 = RUNS_DIR / "retention_ppo_best_losses.png"
+    out2 = RUNS_DIR / "plots" / f"retention_ppo{RUN_TAG}_best_losses.png"
     fig2.savefig(out2, dpi=150)
     plt.close(fig2)
     print(f"Policy losses saved: {out2}")
@@ -430,6 +462,7 @@ def train_ppo(
     checkpoint_path: str | Path = CHECKPOINT_PATH,
     customer_mode: str = "static",
     customer_checkpoint: str = str(W3_ROOT / "checkpoints" / "customer_agent_ppo.pt"),
+    early_stop: bool = False,
 ) -> list[dict[str, float | str]]:
     """Train PPO configurations and save the checkpoint with best validation return."""
     if episodes_per_config <= 0:
@@ -465,12 +498,14 @@ def train_ppo(
                 config_name, config, training_env, validation_env,
                 episodes_per_config, validation_interval, validation_episodes,
                 rollout_episodes, config_seed, best_validation_return, checkpoint,
+                early_stop=early_stop,
             )
             if float(result["best_validation_return"]) >= best_validation_return:
                 best_config_name = config_name
             results.append(result)
 
         _print_summary(results, checkpoint)
+        _write_training_summary(checkpoint, results, early_stop)
         _plot_best_config(best_config_name)
         return results
     finally:
@@ -525,6 +560,12 @@ def main() -> None:
         default=str(W3_ROOT / "checkpoints" / "customer_agent_ppo.pt"),
         help="Path to the customer agent checkpoint (used when --customer=agent).",
     )
+    parser.add_argument(
+        "--early-stop",
+        action="store_true",
+        help="Treat --episodes as a cap and stop each configuration when the validation "
+             "return converges or diverges (train/stopping.py).",
+    )
     arguments = parser.parse_args()
 
     if arguments.customer == "agent":
@@ -546,6 +587,7 @@ def main() -> None:
         checkpoint_path=checkpoint_path,
         customer_mode=arguments.customer,
         customer_checkpoint=arguments.customer_checkpoint,
+        early_stop=arguments.early_stop,
     )
 
 

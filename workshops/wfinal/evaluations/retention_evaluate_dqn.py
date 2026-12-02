@@ -27,10 +27,11 @@ for _path in (str(W3_ROOT), str(W3_ROOT / "environment"), str(_EVAL_DIR)):
 
 from _test_pools import load_or_create_test_pools, use_pool
 from agent.retention_agent_dqn import RetentionDQNAgent
+from constants import RUN_TAG
 from environment.constants import ACTION_DEFINITIONS
 from environment.env import KKBoxRetentionEnv
 
-DEFAULT_CHECKPOINT = W3_ROOT / "checkpoints" / "retention_agent_dqn_static.pt"
+DEFAULT_CHECKPOINT = W3_ROOT / "checkpoints" / f"retention_agent_dqn{RUN_TAG}_static.pt"
 _RESULTS_DIR = _EVAL_DIR / "results"
 _MAX_STEPS = 1
 _DO_NOTHING_IDX = next(
@@ -215,7 +216,7 @@ def evaluate_retention_dqn(
 
         _RESULTS_DIR.mkdir(parents=True, exist_ok=True)
         cols = ["episode"] + [f"s{s}_{f}" for s in range(1, _MAX_STEPS + 1) for f in ("action", "prob", "accepted")]
-        csv_path = _RESULTS_DIR / "episodes_selected_retention_dqn.csv"
+        csv_path = _RESULTS_DIR / f"episodes_selected_retention_dqn{RUN_TAG}.csv"
         with open(csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
             writer.writeheader()
@@ -258,7 +259,7 @@ def main() -> None:
     args = parser.parse_args()
     checkpoint = args.checkpoint
     if args.customer == "agent" and checkpoint == DEFAULT_CHECKPOINT:
-        checkpoint = W3_ROOT / "checkpoints" / "retention_agent_dqn_customer.pt"
+        checkpoint = W3_ROOT / "checkpoints" / f"retention_agent_dqn{RUN_TAG}_customer.pt"
     evaluate_retention_dqn(
         checkpoint_path=checkpoint,
         episodes=args.episodes,

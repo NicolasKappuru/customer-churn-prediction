@@ -1,0 +1,5 @@
+algo,customer,runs,converged_pct,diverged_pct,cap_pct,episodes_median,episodes_max,best_episode_median,best_by_1000_pct
+dqn,agent,105,100.0,0.0,0.0,2750.0,4000,1500.0,40.0
+dqn,static,105,100.0,0.0,0.0,3000.0,5000,1500.0,36.2
+ppo,agent,105,100.0,0.0,0.0,2000.0,4000,1500.0,34.3
+ppo,static,105,100.0,0.0,0.0,2250.0,4500,1500.0,37.1

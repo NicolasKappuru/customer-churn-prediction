@@ -33,12 +33,13 @@ for _path in (
 from _test_pools import load_or_create_test_pools, use_pool
 from agent.retention_agent_dqn import RetentionDQNAgent
 from agent.retention_agent_ppo import RetentionPPOAgent
+from constants import RUN_TAG, DEEP_FEATURES, deep_slice
 from environment.constants import ACTION_DEFINITIONS
 from environment.env import KKBoxRetentionEnv
 from retention_heuristic_policy import RetentionHeuristicPolicy
 
-DQN_CHECKPOINT  = W3_ROOT / "checkpoints" / "retention_agent_dqn_static.pt"
-PPO_CHECKPOINT  = W3_ROOT / "checkpoints" / "retention_agent_ppo_static.pt"
+DQN_CHECKPOINT  = W3_ROOT / "checkpoints" / f"retention_agent_dqn{RUN_TAG}_static.pt"
+PPO_CHECKPOINT  = W3_ROOT / "checkpoints" / f"retention_agent_ppo{RUN_TAG}_static.pt"
 N_POOLS              = 5
 N_CHURN_PER_POOL     = 90
 N_NON_CHURN_PER_POOL = 10
@@ -90,6 +91,10 @@ def _extract_features(customer: dict | None) -> dict:
                 days_to_expire=days_to_expire, log_secs=log_secs)
 
 
+_TRAJECTORY_ON = "trajectory" in DEEP_FEATURES
+_LATENT_ON = "latent" in DEEP_FEATURES
+
+
 def _evaluate_on_pool(
     action_fn: ActionFn,
     env: KKBoxRetentionEnv,
@@ -97,8 +102,16 @@ def _evaluate_on_pool(
     episodes: int,
     seed: int,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Run one agent on one pool; returns (aggregate_stats, episode_records)."""
+    """Run one agent on one pool; returns (aggregate_stats, episode_records).
+
+    With WFINAL_DEEP=trajectory each record also holds the W2 trajectory before
+    and after the step (level, direction, shape) for the trajectory analysis.
+    """
     use_pool(env, pool)
+    # Same acceptance / log-sampling draws for the same pool and seed: every
+    # policy, every observation variant and the permutation runs face the same luck.
+    env._rng = np.random.default_rng(seed)
+    random.seed(seed)
 
     episode_returns: list[float]          = []
     action_counts: Counter[int]           = Counter()
@@ -178,6 +191,24 @@ def _evaluate_on_pool(
                 "days_to_expire_after": feat_after["days_to_expire"],
                 "log_secs_after":       feat_after["log_secs"],
             })
+            if _TRAJECTORY_ON:
+                tb, ta = info["trajectory_before"], info["trajectory_after"]
+                episode_records[-1].update({
+                    "trajectory_group_before": info["trajectory_group_before"],
+                    "trajectory_group_after":  info["trajectory_group_after"],
+                    "exp_active_days_before":  round(float(tb[0]), 4),
+                    "exp_active_days_after":   round(float(ta[0]), 4),
+                    "exp_log_secs_before":     round(float(tb[1]), 4),
+                    "exp_log_secs_after":      round(float(ta[1]), 4),
+                    "delta_active_days_before": round(float(tb[3]), 4),
+                    "d_exp_active_days":       round(float(ta[0] - tb[0]), 4),
+                    "d_exp_log_secs":          round(float(ta[1] - tb[1]), 4),
+                })
+            if "segment_before" in info:
+                episode_records[-1].update({
+                    "segment_before": info["segment_before"],
+                    "segment_after":  info["segment_after"],
+                })
 
         episode_returns.append(episode_return)
         prob_reduction = (episode_prob_before or 0.0) - (episode_prob_after or 0.0)
@@ -186,6 +217,10 @@ def _evaluate_on_pool(
             success_count += 1
 
     aggregate = {
+        **({
+            "mean_d_exp_active_days": float(np.mean([r["d_exp_active_days"] for r in episode_records])),
+            "mean_d_exp_log_secs":    float(np.mean([r["d_exp_log_secs"] for r in episode_records])),
+        } if _TRAJECTORY_ON else {}),
         "mean_episode_return":              float(np.mean(episode_returns)),
         "std_episode_return":               float(np.std(episode_returns)),
         "action_frequencies":               {i: action_counts[i] for i in range(len(ACTION_DEFINITIONS))},
@@ -345,15 +380,18 @@ def _save_results(
                 "success_count":       r["success_count"],
                 "interventions":       r["interventions"],
                 "accepted_interventions": r["accepted_interventions"],
+                **({"mean_d_exp_active_days": round(r["mean_d_exp_active_days"], 6),
+                    "mean_d_exp_log_secs":    round(r["mean_d_exp_log_secs"], 6)}
+                   if _TRAJECTORY_ON else {}),
             })
 
-    summary_path = results_dir / "retention_summary.csv"
+    summary_path = results_dir / f"retention_summary{RUN_TAG}.csv"
     with open(summary_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
         writer.writeheader()
         writer.writerows(summary_rows)
 
-    episodes_path = results_dir / "retention_episodes.csv"
+    episodes_path = results_dir / f"retention_episodes{RUN_TAG}.csv"
     first = all_episodes[0]
     leading  = ["policy", "pool", "episode"]
     trailing = [k for k in first.keys() if k not in leading]
@@ -368,6 +406,113 @@ def _save_results(
           f"({len(all_results)} agents x {len(summary_rows) // len(all_results)} pools)")
     print(f"  {episodes_path.name}: {len(all_episodes)} rows  "
           f"({len(all_results)} agents x {len(all_episodes) // len(all_results)} episodes each)")
+
+
+# ── W2 trajectory analysis (WFINAL_DEEP=trajectory) ──────────────────────────
+
+_GROUP_ORDER = ("dormant", "falling", "stable", "rising")
+
+
+def _trajectory_analysis(all_episodes: list[dict[str, Any]], results_dir: Path) -> None:
+    """Policy by trajectory shape and effect of each policy on the expected trajectory.
+
+    1. Share of each action per (policy, shape before the step): does the
+       learned policy act differently on dormant / falling / stable / rising customers?
+    2. Mean change of the expected trajectory caused by each policy (W2 is an
+       outcome metric here, never part of the reward).
+    """
+    import pandas as pd
+
+    df = pd.DataFrame(all_episodes)
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    shares = (df.groupby(["policy", "trajectory_group_before"])["action_name"]
+                .value_counts(normalize=True).rename("share").reset_index())
+    counts = df.groupby(["policy", "trajectory_group_before"]).size().rename("episodes").reset_index()
+    shares = shares.merge(counts, on=["policy", "trajectory_group_before"])
+    shares.to_csv(results_dir / f"retention_policy_by_shape{RUN_TAG}.csv", index=False)
+
+    effect = df.groupby("policy").agg(
+        episodes=("episode", "size"),
+        acceptance=("accepted", "mean"),
+        mean_p_churn_reduction=("p_churn_reduction", "mean"),
+        mean_d_exp_active_days=("d_exp_active_days", "mean"),
+        mean_d_exp_log_secs=("d_exp_log_secs", "mean"),
+    )
+    moved = df[df["trajectory_group_before"] != df["trajectory_group_after"]]
+    effect["shape_changed_share"] = moved.groupby("policy").size().reindex(effect.index, fill_value=0) / effect["episodes"]
+    effect.to_csv(results_dir / f"retention_behaviour_effect{RUN_TAG}.csv")
+
+    pd.set_option("display.width", 200)
+    print(f"\n{'='*60}\nW2 trajectory: action share by trajectory shape (before the step)\n{'='*60}")
+    table = shares.pivot_table(index=["policy", "trajectory_group_before"], columns="action_name",
+                               values="share", fill_value=0.0)
+    table = table.reindex([(p, g) for p in df["policy"].unique() for g in _GROUP_ORDER
+                           if (p, g) in table.index])
+    table.insert(0, "episodes", counts.set_index(["policy", "trajectory_group_before"])["episodes"])
+    print((table.drop(columns="episodes") * 100).round(1).astype(str).add("%")
+          .assign(episodes=table["episodes"]).to_string())
+    print(f"\n{'='*60}\nW2 trajectory: effect of each policy on the expected next week\n{'='*60}")
+    print(effect.round(4).to_string())
+
+
+def _permutation_test(
+    policies: list[tuple[str, ActionFn]],
+    env: KKBoxRetentionEnv,
+    pools: list[list[dict]],
+    episodes: int,
+    eval_seed: int,
+    baseline: dict[str, list[dict[str, Any]]],
+    baseline_episodes: list[dict[str, Any]],
+    results_dir: Path,
+    block: str = "trajectory",
+) -> "pd.DataFrame":
+    """Does the policy use a deep block? Shuffle only that block of the observation
+    ("trajectory" or "latent") between customers of the same pool and re-run the
+    same episodes.
+
+    Reports the share of decisions that change (main indicator) and the return /
+    churn-probability reduction with the shuffled block. Both runs of a pool use
+    the same random draws, so the differences come from the changed decisions.
+    A policy that ignores W2 changes ~0% of decisions.
+    """
+    import pandas as pd
+
+    sl = deep_slice(block)
+    rows = []
+    for name, action_fn in policies:
+        changed, total, returns, reductions = 0, 0, [], []
+        for i, pool in enumerate(pools):
+            use_pool(env, pool)
+            _quiet_env_call(env.reset, seed=0)                     # builds the observation cache
+            bank = np.stack([obs[sl] for obs, _ in env._obs_cache])
+            rng = np.random.default_rng(eval_seed + i)
+
+            def shuffled_fn(state, va, env_, _fn=action_fn, _bank=bank, _rng=rng):
+                state = np.array(state, copy=True)
+                state[sl] = _bank[_rng.integers(len(_bank))]
+                return _fn(state, va, env_)
+
+            result, records = _evaluate_on_pool(shuffled_fn, env, pool, episodes,
+                                                seed=eval_seed + i * episodes)
+            original = [r["action"] for r in baseline_episodes if r["policy"] == name and r["pool"] == i]
+            changed += sum(a != r["action"] for a, r in zip(original, records))
+            total += len(records)
+            returns.append(result["mean_episode_return"])
+            reductions.append(result["mean_churn_probability_reduction"])
+        base_ret = float(np.mean([r["mean_episode_return"] for r in baseline[name]]))
+        base_red = float(np.mean([r["mean_churn_probability_reduction"] for r in baseline[name]]))
+        rows.append({
+            "policy": name,
+            "decisions_changed": changed / max(total, 1),
+            "return": base_ret, "return_shuffled": float(np.mean(returns)),
+            "churn_reduction": base_red, "churn_reduction_shuffled": float(np.mean(reductions)),
+        })
+    out = pd.DataFrame(rows).set_index("policy")
+    out.to_csv(results_dir / f"retention_permutation_{block}{RUN_TAG}.csv")
+    print(f"\n{'='*60}\nPermutation test ({block} block shuffled)\n{'='*60}")
+    print(out.round(4).to_string())
+    return out
 
 
 def compare_agents(
@@ -449,6 +594,13 @@ def compare_agents(
 
         _print_comparison(all_results)
         _save_results(_RESULTS_DIR, all_results, all_episodes)
+        if _TRAJECTORY_ON:
+            _trajectory_analysis(all_episodes, _RESULTS_DIR)
+        for block in DEEP_FEATURES:
+            _permutation_test(
+                [(n, f) for n, f in policies if n in ("DQN", "PPO")], env, pools, episodes,
+                eval_seed, all_results, all_episodes, _RESULTS_DIR, block=block,
+            )
     finally:
         env.close()
 

@@ -1,0 +1,68 @@
+{
+  "policy": "ppo",
+  "customer": "agent",
+  "raw_mode": "raw",
+  "deep": [
+    "trajectory"
+  ],
+  "run_tag": "_trajectory_s114",
+  "n_observation": 54,
+  "checkpoint": "/home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/checkpoints/retention_agent_ppo_trajectory_s114_customer.pt",
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.017918689929246903,
+  "mean_episode_return_pool_std": 0.0044065074803721835,
+  "mean_churn_probability_reduction": 0.019014382928609845,
+  "mean_churn_probability_reduction_pool_std": 0.004686579810781254,
+  "success_rate": 0.376,
+  "success_rate_pool_std": 0.029393876913398145,
+  "acceptance_rate": 0.5920675729825952,
+  "acceptance_rate_pool_std": 0.07823079367580368,
+  "mean_d_exp_active_days": 0.1732514,
+  "mean_d_exp_active_days_pool_std": 0.022623370877037752,
+  "mean_d_exp_log_secs": 0.2366358,
+  "mean_d_exp_log_secs_pool_std": 0.0380420096020176,
+  "intervention_rate": 0.904,
+  "action_share": {
+    "Trend recovery push": 0.418,
+    "Send content re-engagement": 0.342,
+    "Completion booster": 0.11,
+    "Do nothing": 0.096,
+    "Reactivate dormant listener": 0.022,
+    "Listening intensifier": 0.012
+  },
+  "action_share_by_shape": {
+    "dormant": {
+      "Do nothing": 0.3684,
+      "Reactivate dormant listener": 0.2632,
+      "Trend recovery push": 0.2105,
+      "Completion booster": 0.1053,
+      "Listening intensifier": 0.0526
+    },
+    "falling": {
+      "Send content re-engagement": 0.4271,
+      "Trend recovery push": 0.3958,
+      "Completion booster": 0.125,
+      "Do nothing": 0.0312,
+      "Listening intensifier": 0.0208
+    },
+    "rising": {
+      "Trend recovery push": 0.5619,
+      "Completion booster": 0.1333,
+      "Send content re-engagement": 0.1238,
+      "Do nothing": 0.1048,
+      "Reactivate dormant listener": 0.0571,
+      "Listening intensifier": 0.019
+    },
+    "stable": {
+      "Send content re-engagement": 0.4179,
+      "Trend recovery push": 0.3857,
+      "Do nothing": 0.0964,
+      "Completion booster": 0.0964,
+      "Listening intensifier": 0.0036
+    }
+  },
+  "perm_trajectory_decisions_changed": 0.0,
+  "perm_trajectory_return": 0.017918689929246903,
+  "perm_trajectory_churn_reduction": 0.019014382928609845
+}

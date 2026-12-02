@@ -1,0 +1,85 @@
+% ─────────────────────────────────────────────
+\section{Multi-Agent Analysis}
+\label{sec:multiagent}
+% ─────────────────────────────────────────────
+
+This section looks at the system as a game between the two agents. It uses the evaluations of Section~\ref{sec:experiments} and a further set of 364 evaluations run for this analysis (\texttt{experiments/run\_robustness.py}). In these, the 40 retention policies of variants 6 and 7 and the two reference policies face customers they never trained with, observations with noise, and each other in committees. All evaluations use the same five test pools and random draws as before, so every number below can be compared with Section~\ref{sec:experiments}.
+
+\subsection{Emergent properties}
+\label{sec:ma_emergent}
+
+\paragraph{The customer sets the level of the return, the retention agent sets the choice of offer.} The same retention policy earns 30 to 36\,\% more against the customer agent than against the static customer (Table~\ref{tab:crossplay}), and the reference policies show the same gap. Which offer is best, however, hardly depends on the customer: a policy trained against one customer is as good against the other as a policy trained against it. In this system the customer's behaviour decides how much retention is worth, and the retention agent's training decides where to spend it. The two effects are close to separable because both customers rank the offers in the same order.
+
+\paragraph{The retention agent learns to make offers that suit the customer.} The retention reward contains no term for the customer's utility, yet the offers of the learned policies are favourable to the customer more often than those of the reference policies. Against the customer agent, 61 to 68\,\% of the offers made by learned policies are favourable, against 46\,\% for the heuristic and 51\,\% for random valid offers. The reason is in the customer: a favourable offer is far more likely to be accepted (94\,\% against 8\,\% for the customer agent), and only an accepted offer earns a reward. The customer's selectivity turns part of its own interest into the retention agent's interest, without any rule that links the two.
+
+\paragraph{Return and customer utility rise together.} Across the 42 policies evaluated against the customer agent, the retention return and the customer's utility per episode have a correlation of 0.75 (0.72 against the static customer). Figure~\ref{fig:pareto} shows this for each group of policies. Doing nothing gives both agents zero, random offers give both little, the heuristic gives both more, and the learned policies give both the most. No policy buys a higher return at the customer's expense.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
+\caption{Retention return against the customer's utility per episode on the test pools. Each learned point is one group (variant 6 or 7, algorithm, training partner), averaged over five seeds; grey points are the reference policies.}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{No exploitation.} The customer agent has a weakness: it accepts unfavourable completion boosters and listening intensifiers in 82 to 91\,\% of cases (Section~\ref{sec:exp_emergent}). A retention agent trained against it could learn to push these offers. It does not. The share of accepted offers that are unfavourable stays between 2.3 and 4.6\,\% for every policy and both customers, and it is the same for policies trained against the agent and against the static customer (Table~\ref{tab:crossplay}). These unfavourable offers are rare (12\,\% of the completion and intensifier offers), so learning to exploit them would gain little.
+
+\subsection{Game-theoretic analysis}
+\label{sec:ma_gametheory}
+
+\paragraph{The game.} One episode is a two-stage game. The retention agent chooses an offer $a$ for customer $x$; the customer, seeing $x$ and $a$, accepts or rejects. If the customer accepts, the retention agent receives $r = (p_\text{before} - p_\text{after})(1 - c_a)$ (Equation~\ref{eq:r_ret}) and the customer receives $u(a, x)$, which is $+g_a$ if the offer is favourable and $-\ell_a$ otherwise (Equation~\ref{eq:u_cust}). If it rejects, both receive zero. The game is general-sum. Both agents get zero together, and an accepted favourable offer that lowers the churn probability is good for both, so the two payoffs move in the same direction far more often than in opposite ones.
+
+\paragraph{The customer's best response.} Given an offer, the customer's best response does not depend on the retention policy: accept if $u(a, x) > 0$ and reject otherwise. With the 5\,\% floor, the best a customer can do is to accept favourable offers with probability 0.95 and unfavourable ones with probability 0.05; we call this customer the oracle. Table~\ref{tab:regret} values every offer made by the 40 learned policies at its utility for the customer. The customer agent obtains 98.8\,\% of the oracle's utility, while the static customer obtains 74.7\,\%, because it accepts favourable offers with probability 0.70 on average. The customer agent is therefore an $\varepsilon$-best response, with $\varepsilon$ equal to 1.2\,\% of its utility. What remains comes from the unfavourable completion and intensifier offers it accepts.
+
+\input{tables/tab_regret}
+
+\paragraph{The retention agent's best response.} Training makes the retention agent a learned best response to its partner, but we can only check it against the alternatives we have. Table~\ref{tab:metagame} is an empirical game: its rows are four retention strategies (learned against the customer agent, learned against the static customer, the heuristic and random offers) and its columns are three customer strategies (static, customer agent and oracle). In every column the best retention strategy is a learned one. Against the customer agent, the policies learned against the static customer earn slightly more ($16.7$ against $16.3 \times 10^{-3}$), but the difference is not significant in any of the four paired comparisons of Table~\ref{tab:crossplay}. In every row, the oracle is the customer's best strategy; the customer agent comes within 0.002 of it against the learned policies and within 0.009 against the heuristic.
+
+\input{tables/tab_metagame}
+
+\paragraph{Equilibrium.} The pair (learned retention policy, customer agent) is therefore an approximate equilibrium of the empirical game. The customer could gain 0.002 per episode, about 1.4\,\%, by switching to the oracle, and the retention agent could gain $0.4 \times 10^{-3}$, about 2.6\,\% and within the noise between seeds, by switching to a policy trained against the static customer. No other strategy in the table improves either agent by more. This is the structure of a Stackelberg game in which the leader's commitment barely matters: the customer's best response is the same against every retention policy, so the retention agent faces a fixed partner and its best response to that partner is also the outcome of the game. We do not claim a Nash equilibrium over all possible policies, since the game we checked contains only the strategies we trained or designed.
+
+\paragraph{Pareto optimality.} Among the outcomes we observed, the learned policies against the customer agent are not Pareto dominated: no evaluated policy gives both agents more (Figure~\ref{fig:pareto}). They do dominate every reference outcome. Moving from the heuristic to a learned policy is a Pareto improvement against both customers, raising the retention return by 17 to 60\,\% and the customer's utility by 34 to 77\,\% (Table~\ref{tab:metagame}), and moving from the static customer to the customer agent is a Pareto improvement for every retention strategy. The frontier is not reached, however. With the best-possible customer, which accepts exactly the favourable offers, the customer's utility would be 6\,\% higher than the oracle's, and the retention agent could still gain from the customers for whom no useful offer exists (Section~\ref{sec:exp_failures}), which only a new offer could change.
+
+\paragraph{Why not zero-sum.} In a zero-sum version of the game, the customer would be rewarded for rejecting what the retention agent wants it to accept, and every gain of one agent would be a loss for the other. Our contrarian customer in Section~\ref{sec:ma_robustness} behaves in that way, accepting exactly the offers that are bad for it, and against it the learned policies keep only 39 to 56\,\% of their return against the customer agent. The general-sum design is what makes the cooperative outcome of Figure~\ref{fig:pareto} possible.
+
+\subsection{Scalability}
+\label{sec:ma_scalability}
+
+Our system has two agents, and its design does not let us add retention agents that compete for the same customer: each episode is one offer to one customer. We study scale in three other ways.
+
+\paragraph{More retention agents deciding together.} We formed committees of three and five retention agents of the same group (variant, algorithm and training partner) that take the majority action. Table~\ref{tab:committee} shows the result. A committee of three earns 5\,\% more than the average of its members, and a committee of five 6\,\%; the five-agent committee beats the average member in all 16 cases. The committee does about as well as its best member (a mean difference of $-0.2$\,\% for three agents and $-1.8$\,\% for five), which is a member we could only pick by looking at the test results. Majority voting is thus a way to get the best seed without having to choose it. The gain flattens between three and five agents, because seeds of the same group already agree on most customers.
+
+\input{tables/tab_committee}
+
+\paragraph{Mixed populations of customers.} A real campaign faces customers of both kinds. Because every evaluation uses the same customers and random draws, the return against a population in which a share $q$ of the customers behave like the customer agent is the weighted mean of the two columns of Table~\ref{tab:crossplay}. It grows linearly in $q$, from 12 to $13 \times 10^{-3}$ at $q = 0$ to 16 to $17 \times 10^{-3}$ at $q = 1$ for the learned policies, and the best group is PPO with variant 6 (trained with either partner) for every $q$, so the policy does not have to be retrained as the population changes.
+
+\paragraph{Computational cost.} Evaluating 500 episodes takes 12.1 seconds against the customer agent and 10.8 seconds against the static customer, and a committee of five adds 0.8 seconds. The agents' networks are small (at most a few tens of thousands of weights), and the cost is dominated by the environment: after every accepted offer it rewrites the customer's logs and recomputes the 48 judge features, the churn probability, the weekly trajectory and the latent code. The evaluation with a customer that accepts everything is the slowest (14.0 seconds) and the one with a customer that rejects almost everything the fastest (8.0 seconds). The cost therefore grows with the number of accepted offers, linearly in the number of customers, and almost not at all with the number of agents.
+
+\subsection{Robustness}
+\label{sec:ma_robustness}
+
+\paragraph{Adversarial and unseen customers.} Table~\ref{tab:robustness} and Figure~\ref{fig:robustness} evaluate every policy group against four customers that no policy trained with. Against the oracle, the learned policies earn the same as against the customer agent, which is expected since the agent is almost an oracle. Against a customer that accepts every offer with probability 0.95 (the taker), all policies earn more, but the heuristic earns most ($26.3 \times 10^{-3}$, against 21 to 25 for the learned policies): when every offer is accepted, sending the cheapest offer to everybody is the right strategy, and the learned policies still leave about a quarter of the customers alone. Against a customer that accepts almost nothing (the refuser), every policy earns close to zero.
+
+The contrarian customer accepts unfavourable offers with probability 0.95 and favourable ones with 0.05. It is the adversary of the learned policies, because they learned to make favourable offers. Against it they earn 6.2 to $8.8 \times 10^{-3}$, around the level of random offers ($7.7$) and well below the heuristic ($13.1$), which sends mostly unfavourable content offers. The learned policies cope with customers who accept more or less often than their partner. A customer with reversed preferences defeats them, and nothing in their training shows them such a customer.
+
+\input{tables/tab_robustness}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_robustness.pdf}
+\caption{Test return of the learned policies (mean and range over the eight groups of variants 6 and 7) and of the reference policies, against each customer and with noise on the observation (customer agent).}
+\label{fig:robustness}
+\end{figure}
+
+\paragraph{Noise on the observation.} We added Gaussian noise to the retention agent's observation at test time, with a standard deviation of 0.5 and 1 times the standard deviation of each input over the test customers. On average the return falls by 2.2\,\% and 5.5\,\%, but the two algorithms differ. PPO is barely affected ($+1.2$\,\% and $+0.2$\,\% on average, at worst $-7.3$\,\%); a likely reason is that it was trained with a stochastic policy and so already acts well near its decision boundaries. DQN loses 5.7\,\% and 11.1\,\% on average, and individual DQN policies lose up to 19\,\% and 26\,\%, as noise moves customers across the boundaries between greedy actions.
+
+\paragraph{Distribution shift in the customers.} The test pools are a shift from training in two ways: they contain customers the agents never saw, and 10\,\% of them did not churn, while the training pool contains only churners. The policies lose 6 to 19\,\% between their best validation and the test pools (Section~\ref{sec:exp_failures}), and they waste offers on non-churners. The cross-play results are a shift in the partner, and the retention policies come through it with less than 5\,\% change.
+
+\subsection{Generalisation}
+\label{sec:ma_generalisation}
+
+\paragraph{To new partners.} The strongest generalisation result is the cross-play: a retention policy learned against one customer transfers without loss to a different one, as long as that customer ranks the offers in the same order (Sections~\ref{sec:exp_dynamics} and \ref{sec:ma_robustness}). The policies do not transfer to a customer with reversed preferences.
+
+\paragraph{To synthetic customers.} The weekly trajectory model can be trained with synthetic customers from Workshop~5. The results of this experiment are in Section~\ref{sec:exp_ablation}.
+
+\paragraph{To a new domain.} We moved the whole system to the intensive care unit of Workshop~6, as an alert agent and a clinician agent, and tested whether the KKBox weights give the ICU agents a better start (details in Section~\ref{sec:domain}). The clinician agent, initialised from the KKBox customer agent, starts with an expected utility of $+0.055$ per decision against $-0.014$ for a clinician trained from scratch, in all five seeds. This head start disappears when the clinician's ``justified alert'' indicator is set to zero ($+0.002$), so the transferred skill is reading the indicator that sits in the same input position as the KKBox ``favourable offer'' flag; the network brings no knowledge about patients. With full training the clinician learned from scratch catches up (best validation 0.087 against 0.086 for the fine-tuned KKBox clinician). The alert agent, initialised from the KKBox retention agent, gains nothing over one trained from scratch ($-0.110$ against $-0.112$, $p > 0.25$), and no alert agent reaches a simple threshold on the Workshop~1 mortality model ($-0.082$). The learned strategies generalise across customers within KKBox. Across domains only a piece of the input layout carries over, and the policy itself has to be learned again.

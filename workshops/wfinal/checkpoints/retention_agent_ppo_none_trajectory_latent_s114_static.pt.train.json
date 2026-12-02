@@ -1,0 +1,30 @@
+{
+  "early_stop": true,
+  "configurations": [
+    {
+      "configuration": "exploratory",
+      "best_validation_return": 0.014650912579894067,
+      "best_validation_episode": 1000.0,
+      "validation_checks": 10.0,
+      "episodes_run": 2500.0,
+      "stop_reason": "converged: no improvement in 6 validations (best +0.0147 at episode 1000)"
+    },
+    {
+      "configuration": "balanced",
+      "best_validation_return": 0.013536565914750099,
+      "best_validation_episode": 500.0,
+      "validation_checks": 7.0,
+      "episodes_run": 1750.0,
+      "stop_reason": "converged: no improvement in 6 validations (best +0.0123 at episode 250)"
+    },
+    {
+      "configuration": "conservative",
+      "best_validation_return": 0.013343137544393537,
+      "best_validation_episode": 1000.0,
+      "validation_checks": 7.0,
+      "episodes_run": 1750.0,
+      "stop_reason": "converged: no improvement in 6 validations (best +0.0124 at episode 250)"
+    }
+  ],
+  "episodes_total": 6000
+}

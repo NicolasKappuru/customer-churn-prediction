@@ -1,0 +1,48 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Ablation de la observación del agente de retención (KKBox)}{1}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Retorno medio por episodio ($\times 10^{-3}$, media $\pm $ desv.\ sobre 5 semillas). En negrita el mejor por columna.}}{1}{}\protected@file@percent }
+\newlabel{tab:ablation_return}{{1}{1}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Diferencia de retorno frente al baseline, pareada por semilla: $\Delta $\%, semillas ganadas y p (t pareado; negrita si $p<0.05$). Debajo, test de permutación: \% de decisiones que cambian al barajar las features de trayectoria (W2) / latente (W4) entre clientes.}}{1}{}\protected@file@percent }
+\newlabel{tab:ablation_paired}{{2}{1}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Reparto de acciones del agente de retención en test (\% de decisiones, media de 5 semillas). En negrita la acción más usada.}}{2}{}\protected@file@percent }
+\newlabel{tab:ablation_actions}{{3}{2}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Disponibilidad de cada acción (máscara de acciones válidas) frente a su uso, en test, sobre las 7 variantes y 5 semillas: \% de turnos en que la acción está permitida / \% de esos turnos en que el agente la elige. Última fila: acciones válidas por turno.}}{2}{}\protected@file@percent }
+\newlabel{tab:ablation_availability}{{4}{2}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Hallazgos principales del ablation de la observación del agente de retención.}}{3}{}\protected@file@percent }
+\newlabel{tab:ablation_findings}{{5}{3}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Transferencia del agente de retención (W3) a la UCI}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Política de alertas en la UCI, test set C (4\,000 estancias; media $\pm $ desv.\ sobre 5 semillas). Fuente: variante de wfinal cuya política PPO se transfiere (6 = Solo DL, 7 = Norm + DL). Sens.\ = muertes con revisión médica antes de morir; F.A.\ = sobrevivientes escalados; VPP = muertes entre los escalados.}}{4}{}\protected@file@percent }
+\newlabel{tab:icu_results}{{6}{4}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Comparación pareada por semilla: $\Delta $ de retorno, semillas ganadas y p (t pareado; negrita si $p<0.05$). La columna T0-frozen es el control de Nelson: separa el efecto de los pesos de KKBox del efecto de congelar una capa.}}{4}{}\protected@file@percent }
+\newlabel{tab:icu_paired}{{7}{4}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Velocidad de aprendizaje: retorno medio en validación (\texttt  {stop}) tras 250--2\,000 episodios, episodio del mejor checkpoint y mejor retorno de validación (media de 5 semillas).}}{4}{}\protected@file@percent }
+\newlabel{tab:icu_speed}{{8}{4}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Reparto de acciones (\% de decisiones). Arriba: la red recién inicializada, aleatoria o con los pesos de KKBox (capa de entrada nueva). Abajo: tras entrenar. Las 6 acciones están en el mismo orden que en KKBox: 0 Contenido $\to $ Nota, 1 Reactivar $\to $ Signos, 2 Tendencia $\to $ Labs, 3 Completar $\to $ Revisión, 4 Intensificar $\to $ Respuesta rápida, 5 Nada $\to $ Esperar.}}{5}{}\protected@file@percent }
+\newlabel{tab:icu_actions}{{9}{5}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Hallazgos principales de la transferencia del agente de retención (W3) a la UCI.}}{5}{}\protected@file@percent }
+\newlabel{tab:icu_findings}{{10}{5}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Retorno medio de validación por brazo (fuente 6; tras parar, cada semilla conserva su último valor). Las líneas grises son las políticas de referencia en el mismo split.}}{5}{}\protected@file@percent }
+\newlabel{fig:icu_curves}{{1}{5}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Sistema multiagente completo en la UCI}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Agente clínico (wfinal \emph  {customer agent} $\to $ UCI). Utilidad esperada por decisión en validación; zero-shot = antes de entrenar; acuerdo = \% de decisiones que coinciden con la regla ``alerta justificada''; atención = probabilidad de atender alertas justificadas / injustificadas (test). Media $\pm $ desv.\ sobre 5 semillas.}}{6}{}\protected@file@percent }
+\newlabel{tab:ma_clinician}{{11}{6}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Agente clínico: comparación pareada por semilla ($\Delta $ de utilidad, semillas ganadas, p). p del t pareado sobre 5 semillas (negrita si $p<0.05$); con 5 semillas un 5/5 en el test de signos da como mucho $p=0.0625$ (bilateral), así que los p del t muy pequeños reflejan sobre todo la poca varianza entre semillas (en T1 solo cambia la inicialización de la capa nueva), no un efecto mayor. T1-fine-tune está congelado al inicio (warm-up) y coincide con T1-frozen en las primeras validaciones: sus filas a 1\,000 ep.\ no son evidencia independiente.}}{6}{}\protected@file@percent }
+\newlabel{tab:ma_clinician_paired}{{12}{6}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Agente clínico: utilidad esperada en validación por brazo (media de 5 semillas). El episodio 0 es la red sin entrenar.}}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Agente de alertas entrenado contra el agente clínico (test set C, 4\,000 estancias; media $\pm $ desv.\ sobre 5 semillas). Arriba con el clínico agente (el sistema completo), abajo con el clínico static. Atención = \% de alertas atendidas.}}{7}{}\protected@file@percent }
+\newlabel{tab:ma_alert}{{13}{7}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Agente de alertas (clínico agente): comparación pareada por semilla. p del t pareado sobre 5 semillas (negrita si $p<0.05$); con 5 semillas un 5/5 en el test de signos da como mucho $p=0.0625$ (bilateral), así que los p del t muy pequeños reflejan sobre todo la poca varianza entre semillas (en T1 solo cambia la inicialización de la capa nueva), no un efecto mayor. T1-fine-tune está congelado al inicio (warm-up) y coincide con T1-frozen en las primeras validaciones: sus filas a 1\,000 ep.\ no son evidencia independiente.}}{7}{}\protected@file@percent }
+\newlabel{tab:ma_alert_paired}{{14}{7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Agente de alertas entrenado contra el agente clínico: retorno de validación por brazo (media de 5 semillas).}}{7}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Reparto de acciones del agente de alertas en el sistema completo (\% de decisiones, test).}}{8}{}\protected@file@percent }
+\newlabel{tab:ma_actions}{{15}{8}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces W3 solo (agente de alertas con médico static, sección anterior) frente al sistema multiagente completo (agente de alertas + agente clínico). Test, media de 5 semillas.}}{8}{}\protected@file@percent }
+\newlabel{tab:ma_single_vs_multi}{{16}{8}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Ablación: agente clínico con el indicador ``alerta justificada'' a cero. Sin ese bit, los pesos de KKBox ya no dan ventaja.}}{8}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Ablación del agente clínico: el indicador ``alerta justificada'' (posición de \emph  {is\_favorable} en KKBox) se pone a cero, de modo que el clínico debe inferirlo de los valores del paciente. Utilidad esperada en validación; media $\pm $ desv.\ sobre 5 semillas.}}{9}{}\protected@file@percent }
+\newlabel{tab:ma_noflag}{{17}{9}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Ablación sin indicador: comparación pareada por semilla. p del t pareado sobre 5 semillas (negrita si $p<0.05$); con 5 semillas un 5/5 en el test de signos da como mucho $p=0.0625$ (bilateral), así que los p del t muy pequeños reflejan sobre todo la poca varianza entre semillas (en T1 solo cambia la inicialización de la capa nueva), no un efecto mayor. T1-fine-tune está congelado al inicio (warm-up) y coincide con T1-frozen en las primeras validaciones: sus filas a 1\,000 ep.\ no son evidencia independiente.}}{9}{}\protected@file@percent }
+\newlabel{tab:ma_noflag_paired}{{18}{9}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Hallazgos principales del sistema multiagente completo transferido a la UCI.}}{10}{}\protected@file@percent }
+\newlabel{tab:ma_findings}{{19}{10}}
+\gdef \@abspage@last{10}

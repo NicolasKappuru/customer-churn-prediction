@@ -55,7 +55,73 @@ LOG_FIELDS: tuple[str, ...] = (
 
 # Observation space: 48 preprocessed XGBoost features + 1 churn probability
 N_MODEL_FEATURES: int = 48
-N_OBSERVATION: int = N_MODEL_FEATURES + 1
+
+# ── Observation variants (read once, at import time) ──────────────────────────
+# Set these environment variables BEFORE importing the env/agents.
+#
+# WFINAL_RAW: how the retention agent sees the 48 judge features
+#   raw   (default) as the preprocessor computes them (baseline of the project)
+#   norm  W4 preprocessing: signed log1p, clip, standardise, one-hot categories (94 values)
+#   none  not shown (the agent sees the customer only through the deep models)
+#
+# WFINAL_DEEP: comma-separated deep-learning blocks appended after p_churn
+#   trajectory  5 values of the W2 weekly LSTM for the week after the cutoff:
+#               level     exp_active_days, exp_log_secs, exp_log_songs
+#               direction delta_active_days, delta_log_secs (forecast - last observed week)
+#   latent      mu of the W4 customer VAE (z values)
+#
+# Observation = [raw block] + [p_churn] + [deep blocks in WFINAL_DEEP order].
+# RUN_TAG (+ optional WFINAL_TAG_SUFFIX, e.g. a seed) goes into checkpoint / CSV
+# names so variants never overwrite each other or the baseline artifacts.
+import os as _os
+from pathlib import Path as _Path
+
+_DEEP_ARTIFACTS = _Path(__file__).resolve().parents[1] / "deep_models" / "artifacts"
+CUSTOMER_VAE_CHECKPOINT = _DEEP_ARTIFACTS / "customer_vae" / "customer_vae.pt"
+
+RAW_MODE: str = _os.environ.get("WFINAL_RAW", "raw").strip() or "raw"
+if RAW_MODE not in ("raw", "norm", "none"):
+    raise ValueError(f"WFINAL_RAW={RAW_MODE!r}; expected raw, norm or none.")
+
+DEEP_FEATURES: tuple[str, ...] = tuple(
+    name.strip() for name in _os.environ.get("WFINAL_DEEP", "").split(",") if name.strip()
+)
+_unknown = set(DEEP_FEATURES) - {"trajectory", "latent"}
+if _unknown:
+    raise ValueError(f"WFINAL_DEEP: unknown {sorted(_unknown)}; expected trajectory, latent.")
+
+
+def _vae_dims() -> tuple[int, int]:
+    """(z, width of the W4-preprocessed 48 features) read from the VAE checkpoint."""
+    import torch
+    if not CUSTOMER_VAE_CHECKPOINT.is_file():
+        raise FileNotFoundError(f"Customer VAE checkpoint not found: {CUSTOMER_VAE_CHECKPOINT}. "
+                                "Run wfinal/notebooks/w4_customer_vae.ipynb.")
+    cfg = torch.load(CUSTOMER_VAE_CHECKPOINT, map_location="cpu", weights_only=False)["config"]
+    return int(cfg["z_dim"]), int(cfg["numeric_dim"]) + int(sum(cfg["cat_cardinalities"]))
+
+
+_needs_vae = "latent" in DEEP_FEATURES or RAW_MODE == "norm"
+_Z_DIM, _NORM_WIDTH = _vae_dims() if _needs_vae else (0, 0)
+
+RAW_SIZE: int = {"raw": N_MODEL_FEATURES, "norm": _NORM_WIDTH, "none": 0}[RAW_MODE]
+DEEP_FEATURE_SIZES: dict[str, int] = {"trajectory": 5, "latent": _Z_DIM}
+N_DEEP_FEATURES: int = sum(DEEP_FEATURE_SIZES[name] for name in DEEP_FEATURES)
+RUN_TAG: str = (("" if RAW_MODE == "raw" else f"_{RAW_MODE}")
+                + "".join(f"_{name}" for name in DEEP_FEATURES)
+                + _os.environ.get("WFINAL_TAG_SUFFIX", ""))
+
+N_OBSERVATION: int = RAW_SIZE + 1 + N_DEEP_FEATURES
+
+
+def deep_slice(name: str) -> slice:
+    """Position of one deep-feature block in the observation (blocks follow WFINAL_DEEP order)."""
+    start = RAW_SIZE + 1
+    for block in DEEP_FEATURES:
+        if block == name:
+            return slice(start, start + DEEP_FEATURE_SIZES[block])
+        start += DEEP_FEATURE_SIZES[block]
+    raise KeyError(f"{name!r} is not enabled in WFINAL_DEEP={DEEP_FEATURES}")
 
 # ── Action 0 — Send content re-engagement ─────────────────────────────────────
 # Adds 2–8 scaled log entries spread across January 2017.

@@ -1,0 +1,17 @@
+variant,algo,trained,evaluated,Completion booster,Do nothing,Listening intensifier,Reactivate dormant listener,Send content re-engagement,Trend recovery push
+6_dl_only,dqn,agent,agent,0.0892,0.3048,0.016,0.026,0.2924,0.2716
+6_dl_only,dqn,agent,static,0.0892,0.3048,0.016,0.026,0.2924,0.2716
+6_dl_only,dqn,static,agent,0.094,0.2504,0.0176,0.016,0.3572,0.2648
+6_dl_only,dqn,static,static,0.094,0.2504,0.0176,0.016,0.3572,0.2648
+6_dl_only,ppo,agent,agent,0.1068,0.2244,0.026,0.02,0.2164,0.4064
+6_dl_only,ppo,agent,static,0.1068,0.2244,0.026,0.02,0.2164,0.4064
+6_dl_only,ppo,static,agent,0.0832,0.1708,0.0168,0.026,0.2856,0.4176
+6_dl_only,ppo,static,static,0.0832,0.1708,0.0168,0.026,0.2856,0.4176
+7_norm_dl,dqn,agent,agent,0.0568,0.2348,0.01,0.0212,0.4864,0.1908
+7_norm_dl,dqn,agent,static,0.0568,0.2348,0.01,0.0212,0.4864,0.1908
+7_norm_dl,dqn,static,agent,0.0756,0.3396,0.014,0.018,0.3096,0.2432
+7_norm_dl,dqn,static,static,0.0756,0.3396,0.014,0.018,0.3096,0.2432
+7_norm_dl,ppo,agent,agent,0.1396,0.212,0.006,0.0088,0.3216,0.312
+7_norm_dl,ppo,agent,static,0.1396,0.212,0.006,0.0088,0.3216,0.312
+7_norm_dl,ppo,static,agent,0.1076,0.1968,0.0088,0.0108,0.3344,0.3416
+7_norm_dl,ppo,static,static,0.1076,0.1968,0.0088,0.0108,0.3344,0.3416

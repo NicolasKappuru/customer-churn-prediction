@@ -1,0 +1,82 @@
+{
+  "policy": "ppo",
+  "customer": "agent",
+  "raw_mode": "none",
+  "deep": [
+    "trajectory",
+    "latent"
+  ],
+  "run_tag": "_none_trajectory_latent_w5_s112",
+  "n_observation": 14,
+  "checkpoint": "/home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/checkpoints/retention_agent_ppo_none_trajectory_latent_w5_s112_customer.pt",
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.017393922908902168,
+  "mean_episode_return_pool_std": 0.005132429408036322,
+  "mean_churn_probability_reduction": 0.018459916204214093,
+  "mean_churn_probability_reduction_pool_std": 0.005456942476071408,
+  "success_rate": 0.362,
+  "success_rate_pool_std": 0.03310589071449369,
+  "acceptance_rate": 0.9547762061811207,
+  "acceptance_rate_pool_std": 0.040975740245234364,
+  "mean_d_exp_active_days": 0.097665,
+  "mean_d_exp_active_days_pool_std": 0.018764062896931465,
+  "mean_d_exp_log_secs": 0.1457536,
+  "mean_d_exp_log_secs_pool_std": 0.013038807040523293,
+  "intervention_rate": 0.542,
+  "action_share": {
+    "Do nothing": 0.458,
+    "Trend recovery push": 0.414,
+    "Completion booster": 0.116,
+    "Reactivate dormant listener": 0.012
+  },
+  "action_share_by_shape": {
+    "dormant": {
+      "Completion booster": 0.4167,
+      "Do nothing": 0.25,
+      "Trend recovery push": 0.1667,
+      "Reactivate dormant listener": 0.1667
+    },
+    "falling": {
+      "Do nothing": 0.5,
+      "Trend recovery push": 0.3636,
+      "Completion booster": 0.1364
+    },
+    "rising": {
+      "Trend recovery push": 0.4844,
+      "Do nothing": 0.3594,
+      "Completion booster": 0.125,
+      "Reactivate dormant listener": 0.0312
+    },
+    "stable": {
+      "Do nothing": 0.5,
+      "Trend recovery push": 0.412,
+      "Completion booster": 0.088
+    }
+  },
+  "action_share_by_segment": {
+    "0": {
+      "Trend recovery push": 0.5988,
+      "Do nothing": 0.3605,
+      "Completion booster": 0.0407
+    },
+    "1": {
+      "Do nothing": 0.5602,
+      "Completion booster": 0.241,
+      "Trend recovery push": 0.1867,
+      "Reactivate dormant listener": 0.012
+    },
+    "2": {
+      "Do nothing": 0.4568,
+      "Trend recovery push": 0.4506,
+      "Completion booster": 0.0679,
+      "Reactivate dormant listener": 0.0247
+    }
+  },
+  "perm_trajectory_decisions_changed": 0.02,
+  "perm_trajectory_return": 0.017521806722283362,
+  "perm_trajectory_churn_reduction": 0.018604776531457902,
+  "perm_latent_decisions_changed": 0.012,
+  "perm_latent_return": 0.017570609633326528,
+  "perm_latent_churn_reduction": 0.01865497878193855
+}

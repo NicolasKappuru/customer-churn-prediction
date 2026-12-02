@@ -1,0 +1,13 @@
+rstrat,condition,ret,welfare,customer
+heuristic,customer-agent,0.01395,0.1234,agent
+heuristic,customer-oracle,0.01413,0.1316,oracle
+heuristic,customer-static,0.00788,0.072,static
+random,customer-agent,0.0104,0.0962,agent
+random,customer-oracle,0.01034,0.1,oracle
+random,customer-static,0.00687,0.0668,static
+trained vs agent,customer-agent,0.01631,0.16512,agent
+trained vs agent,customer-oracle,0.01615,0.16736,oracle
+trained vs agent,customer-static,0.01229,0.12709,static
+trained vs static,customer-agent,0.01674,0.16544,agent
+trained vs static,customer-oracle,0.01641,0.16735,oracle
+trained vs static,customer-static,0.01257,0.12792,static

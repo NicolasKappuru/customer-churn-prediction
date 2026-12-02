@@ -29,12 +29,17 @@ def build_log_map(data_dir: Path, msnos: set) -> dict:
     if (data_dir / "user_logs_v2.parquet").exists():
         files.append(data_dir / "user_logs_v2.parquet")
 
-    frames = []
-    for path in files:
-        df = pd.read_parquet(path, columns=list(_LOG_FIELDS))
-        frames.append(
-            df[df["msno"].isin(msnos) & (df["date"] >= _LOG_DATE_MIN) & (df["date"] <= _LOG_DATE_MAX)]
-        )
+    # Filter while reading (row-group by row-group): loading the full 6.8 GB
+    # user_logs.parquet into pandas before filtering does not fit in memory.
+    filters = [
+        ("date", ">=", _LOG_DATE_MIN),
+        ("date", "<=", _LOG_DATE_MAX),
+        ("msno", "in", sorted(msnos)),
+    ]
+    frames = [
+        pd.read_parquet(path, columns=list(_LOG_FIELDS), filters=filters)
+        for path in files
+    ]
 
     combined = pd.concat(frames, ignore_index=True)
     return (
@@ -120,6 +125,7 @@ class CustomerSelector:
         self._pool = []
         for msno in sample:
             row = dict(member_map[msno])
+            row["msno"] = msno
             row["transactions"] = txn_map.get(msno, [])
             row["user_logs"] = log_map.get(msno, [])
             self._pool.append(row)
