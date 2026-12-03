@@ -83,3 +83,8 @@ The contrarian customer accepts unfavourable offers with probability 0.95 and fa
 \paragraph{To synthetic customers.} The weekly trajectory model can be trained with synthetic customers from Workshop~5. The results of this experiment are in Section~\ref{sec:exp_ablation}.
 
 \paragraph{To a new domain.} We moved the whole system to the intensive care unit of Workshop~6, as an alert agent and a clinician agent, and tested whether the KKBox weights give the ICU agents a better start (details in Section~\ref{sec:domain}). The clinician agent, initialised from the KKBox customer agent, starts with an expected utility of $+0.055$ per decision against $-0.014$ for a clinician trained from scratch, in all five seeds. This head start disappears when the clinician's ``justified alert'' indicator is set to zero ($+0.002$), so the transferred skill is reading the indicator that sits in the same input position as the KKBox ``favourable offer'' flag; the network brings no knowledge about patients. With full training the clinician learned from scratch catches up (best validation 0.087 against 0.086 for the fine-tuned KKBox clinician). The alert agent, initialised from the KKBox retention agent, gains nothing over one trained from scratch ($-0.110$ against $-0.112$, $p > 0.25$), and no alert agent reaches a simple threshold on the Workshop~1 mortality model ($-0.082$). The learned strategies generalise across customers within KKBox. Across domains only a piece of the input layout carries over, and the policy itself has to be learned again.
+
+% Co-evolution rounds: included once reports/report_coevolution.py has written its table.
+\IfFileExists{tables/tab_coevolution.tex}{\input{sections/coevolution}}{}
+
+\input{sections/fairness}

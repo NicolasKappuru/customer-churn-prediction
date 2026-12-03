@@ -157,20 +157,41 @@ def train_customer_ppo(
     checkpoint_path: str | Path = CHECKPOINT_PATH,
     pool_size: int = 10000,
     debug_obs: bool = False,
+    init_checkpoint: str | Path | None = None,
+    retention_checkpoint: str | Path | None = None,
+    retention_algo: str = "ppo",
+    policy_mix: float = 0.0,
+    run_name: str = "customer_ppo",
 ) -> None:
-    """Train CustomerPPOAgent and save the best checkpoint by validation return."""
+    """Train CustomerPPOAgent and save the best checkpoint by validation return.
+
+    Co-evolution (experiments/run_coevolution.py) adds three options:
+      init_checkpoint       start from a trained customer agent (and its normalizer)
+                            instead of a fresh network;
+      retention_checkpoint  draw the offers from this retention policy (greedy)
+                            instead of the balanced 50/50 draw, in training and
+                            validation, so the customer adapts to the offers it gets;
+      policy_mix            share of episodes that still use the balanced draw.
+    """
     if episodes <= 0:
         raise ValueError("episodes must be greater than zero.")
 
     _seed_all(seed)
-    agent = CustomerPPOAgent()
-    env = CustomerEnv(pool_size=pool_size)
-    val_env = CustomerEnv(pool_size=pool_size)
+    offer_policy = (_retention_offer_policy(retention_checkpoint, retention_algo)
+                    if retention_checkpoint else None)
+    env = CustomerEnv(pool_size=pool_size, offer_policy=offer_policy, policy_mix=policy_mix)
+    val_env = CustomerEnv(pool_size=pool_size, offer_policy=offer_policy, policy_mix=policy_mix)
     checkpoint = Path(checkpoint_path)
 
-    # --- Fit normalizer on pool features ---
-    normalizer = _fit_normalizer(env)
-    agent.normalizer = normalizer
+    if init_checkpoint:
+        # Continue from a trained customer: keep its weights and its normalizer,
+        # so the observation scale does not change between rounds.
+        agent, _ = CustomerPPOAgent.load_checkpoint(init_checkpoint)
+        print(f"Initialised from {init_checkpoint}")
+    else:
+        agent = CustomerPPOAgent()
+        # --- Fit normalizer on pool features ---
+        agent.normalizer = _fit_normalizer(env)
 
     if debug_obs:
         _debug_obs(env, agent)
@@ -181,7 +202,7 @@ def train_customer_ppo(
     losses: dict[str, float] | None = None
 
     CSV_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = CSV_DIR / "customer_ppo.csv"
+    csv_path = CSV_DIR / f"{run_name}.csv"
 
     print(
         f"Customer PPO training | episodes={episodes} | rollout={rollout_episodes} | "
@@ -272,6 +293,19 @@ def train_customer_ppo(
         val_env.close()
 
 
+def _retention_offer_policy(checkpoint: str | Path, algo: str):
+    """Greedy retention policy as a callable (retention_obs, valid_actions) -> action."""
+    if algo == "ppo":
+        from agent.retention_agent_ppo import RetentionPPOAgent
+        retention, _ = RetentionPPOAgent.load_checkpoint(checkpoint)
+        return lambda obs, valid: retention.select_action(obs, valid, deterministic=True)[0]
+    if algo == "dqn":
+        from agent.retention_agent_dqn import RetentionDQNAgent
+        retention, _ = RetentionDQNAgent.load_checkpoint(checkpoint)
+        return lambda obs, valid: retention.select_action(obs, valid, epsilon=0.0)
+    raise ValueError(f"unknown retention algorithm: {algo}")
+
+
 def _plot_learning_curve(csv_path: Path) -> None:
     import pandas as pd
     if not csv_path.exists():
@@ -290,7 +324,7 @@ def _plot_learning_curve(csv_path: Path) -> None:
     ax.legend()
     ax.grid(alpha=0.3)
     fig.tight_layout()
-    out = RUNS_DIR / "customer_ppo_learning_curve.png"
+    out = RUNS_DIR / f"{csv_path.stem}_learning_curve.png"
     fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"Learning curve saved: {out}")
@@ -310,6 +344,16 @@ def main() -> None:
                         help="Number of customers in the training pool (default: 5000).")
     parser.add_argument("--debug-obs",          action="store_true",
                         help="Print sample obs showing one-hot and context features.")
+    parser.add_argument("--init-checkpoint",    type=Path, default=None,
+                        help="Continue training from this customer checkpoint (co-evolution).")
+    parser.add_argument("--retention-checkpoint", type=Path, default=None,
+                        help="Draw offers from this retention policy instead of 50/50 (co-evolution). "
+                             "Set WFINAL_RAW / WFINAL_DEEP to the policy's observation variant.")
+    parser.add_argument("--retention-algo",     choices=["ppo", "dqn"], default="ppo")
+    parser.add_argument("--policy-mix",         type=float, default=0.0,
+                        help="Share of episodes that keep the balanced 50/50 offer draw.")
+    parser.add_argument("--run-name",           default="customer_ppo",
+                        help="Name of the learning-curve CSV in runs/csv.")
     args = parser.parse_args()
     train_customer_ppo(
         episodes=args.episodes,
@@ -320,6 +364,11 @@ def main() -> None:
         checkpoint_path=args.checkpoint,
         pool_size=args.pool_size,
         debug_obs=args.debug_obs,
+        init_checkpoint=args.init_checkpoint,
+        retention_checkpoint=args.retention_checkpoint,
+        retention_algo=args.retention_algo,
+        policy_mix=args.policy_mix,
+        run_name=args.run_name,
     )
 
 

@@ -5,7 +5,7 @@
 
 All numbers in this section come from the protocol of Section~\ref{sec:design_training}. The retention agent was trained with seven observation variants, two algorithms, two customer partners and five seeds, which gives 140 checkpoints, and every checkpoint was evaluated on the same five test pools of 100 customers with the same random draws. A test return is the mean reward per episode over the 500 test episodes, and we report it in units of $10^{-3}$ because one episode moves the churn probability by a few hundredths at most. When we compare two policies we pair them by seed and give the number of seeds in which one beats the other and the $p$-value of a paired $t$-test. Five seeds are few: a sign test cannot go below $p = 0.0625$ with five pairs, so a small $t$-test $p$ mostly says that the difference was consistent across seeds.
 
-The scripts that produce the figures and tables are in \texttt{workshops/wfinal/experiments} (\texttt{report\_learning.py}, \texttt{report\_multiagent.py} and \texttt{report\_tables.py}).
+The scripts that produce the figures and tables are in the folder \texttt{reports} of \texttt{workshops/wfinal} (\texttt{report\_learning.py}, \texttt{report\_multiagent.py} and \texttt{report\_tables.py}).
 
 \subsection{Learning curves}
 \label{sec:exp_learning}

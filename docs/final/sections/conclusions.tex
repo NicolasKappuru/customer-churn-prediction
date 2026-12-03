@@ -1,0 +1,35 @@
+% ─────────────────────────────────────────────
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+% ─────────────────────────────────────────────
+
+\subsection{Conclusions}
+
+We built a two-agent retention game on real KKBox customers, in which a retention agent chooses a campaign and a customer agent decides whether to accept it, and we used it to bring together the six workshops of the course: the Workshop 1 classifier as the judge and the baseline, the Workshop 2 and Workshop 4 models as the retention agent's perception, the Workshop 3 algorithms for both agents, the Workshop 5 generator as training data for the trajectory model, and the Workshop 6 domain as a second environment for the same game. Five conclusions stand out.
+
+\paragraph{The agents learn, and learning pays.} Both agents improve on their baselines. The customer agent reaches 98.8\,\% of the utility of an oracle customer, against 74.7\,\% for the fixed-probability customer of Workshop 3. The best retention policy earns 24\,\% more than the rule that always sends the cheapest valid offer when it faces the customer agent, and 64\,\% more when it faces the static customer, in all five seeds. Learning is fast because each episode is one decision: the retention problem is a contextual bandit, and the difficulty lies in the noise of the reward, not in credit assignment. A stopping rule built on the validation noise was enough to make every one of the 1,680 training runs converge.
+
+\paragraph{Deep models help as a compression, not as extra information.} With only the 14 values of the weekly LSTM and the VAE, the retention agent does at least as well as with the 49 raw features, and the permutation test shows that it uses them. Appended to raw features of a much larger scale, the same inputs are ignored. Synthetic customers from the Workshop 5 generator made the trajectory forecast slightly worse and did not change the policy.
+
+\paragraph{The game is general-sum, and the agents find the cooperative outcome.} The retention return and the customer's utility rise together, every learned policy is a Pareto improvement over the reference policies, and the retention agent ends up making offers that suit the customer although its reward never mentions the customer. This behaviour emerged from the customer's selectivity: only accepted offers pay, and the customer accepts mostly the offers that suit it. The pair formed by a learned retention policy and the customer agent is an approximate equilibrium of the empirical game we checked.
+
+\paragraph{Adaptation to the partner is weak because the partners agree.} A retention policy trained against the static customer does as well against the customer agent as one trained against the agent, and neither exploits the customer agent's known weakness. Both customers rank the offers in the same order, so the customer decides how much retention is worth and the retention agent decides where to spend it. The same policies fail against a customer with reversed preferences, which none of them ever saw.
+
+\paragraph{Transfer across domains carries the input layout, not the knowledge.} In the ICU, the clinician agent initialised from the KKBox customer agent starts ahead only because it reads an indicator at the same input position as the KKBox ``favourable'' flag, and the alert agent gains nothing from the KKBox retention agent. No learned alert policy beats a threshold on the Workshop 1 mortality model, which remains the safer choice.
+
+\subsection{Limitations}
+
+Every result about retention rests on a simulator. The effect of an offer is the judge's response to extra listening written into the logs, the customer's reaction comes from a utility we designed, and the costs are relative weights. The data contain no campaigns and no responses to them, so none of these assumptions could be checked against real customers. The sequential training removes the non-stationarity of simultaneous learning but also limits the arms race the brief describes: in the main system the customer adapts once, before the retention agent learns, and never responds to it. Five seeds give consistent but not strong statistical evidence, and the system has two agents; we studied scale through committees and mixed populations, not through competing companies.
+
+\subsection{Future work}
+
+\begin{itemize}
+\IfFileExists{tables/tab_coevolution.tex}{%
+\item \textbf{Longer co-evolution.} Section~\ref{sec:ma_coevolution} continues the training for three rounds of iterated best responses. Simultaneous learning with the stabilising methods of the literature \cite{bowling2002, hu2003}, or a population of customer agents with different utilities, would test whether the fixed point we see depends on the customers all ranking offers the same way.}{%
+\item \textbf{Co-evolution.} Re-train the customer agent on the offers the retention agent actually makes and the retention agent against the new customer, for several rounds, to see whether the strategies settle or keep moving. The scripts for this experiment are in the repository (\texttt{experiments/run\_coevolution.py}). Simultaneous learning with the stabilising methods of the literature \cite{bowling2002, hu2003} is the next step after that.}
+\item \textbf{A population of customers.} Train several customer agents with different utilities, including customers who value different offers, so that the retention agent cannot rely on one ranking of the offers and has to learn which customer it faces.
+\item \textbf{Customer welfare in the reward.} Add the customer's expected utility to the retention reward, or a constraint on unfavourable offers, so that the cooperative outcome does not depend on the customer's selectivity (Section~\ref{sec:ma_fairness}).
+\item \textbf{A richer catalogue.} Design offers for the 42\,\% of customers who can only receive content re-engagement, and let campaigns cost something to send, which would make the agent more selective.
+\item \textbf{Competing companies.} Add a second retention agent that represents a competitor and makes its own offers to the same customers, which would turn the scalability analysis into a real many-agent game.
+\item \textbf{Validation with real customers.} The size of the effect can only be measured with a controlled experiment. The system can rank customers and offers for such an experiment and test campaign rules before they run.
+\end{itemize}

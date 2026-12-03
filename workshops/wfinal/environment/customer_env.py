@@ -109,8 +109,22 @@ class CustomerEnv(gym.Env):
 
     metadata = {"render_modes": []}
 
-    def __init__(self, pool_size: int = 10000) -> None:
+    def __init__(self, pool_size: int = 10000, offer_policy=None, policy_mix: float = 0.0,
+                 max_redraws: int = 20) -> None:
+        """offer_policy: optional callable (retention_obs, valid_actions) -> action.
+
+        Without it, offers are drawn 50/50 from favourable and unfavourable ones
+        (the original training of the customer agent). With it, the customer sees
+        the offers that a retention policy would make (co-evolution rounds,
+        experiments/run_coevolution.py): customers for whom the policy does nothing
+        are redrawn up to ``max_redraws`` times, and a share ``policy_mix`` of the
+        episodes still uses the balanced draw so that rare offers keep appearing.
+        """
         super().__init__()
+        self._offer_policy = offer_policy
+        self._policy_mix = float(policy_mix)
+        self._max_redraws = int(max_redraws)
+        self._retention_obs = None
         self._inner = KKBoxRetentionEnv(customer_mode="static", pool_size=pool_size)
         self._utility = CustomerUtility(self._inner.action_manager)
         self._rng = np.random.default_rng()
@@ -124,9 +138,16 @@ class CustomerEnv(gym.Env):
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         with redirect_stdout(io.StringIO()):
-            _, _ = self._inner.reset(seed=seed)
-        self._features_row = self._get_features()
+            self._retention_obs, _ = self._inner.reset(seed=seed)
         offer = self._pick_offer()
+        redraws = 0
+        while offer is None and self._offer_policy is not None and redraws < self._max_redraws:
+            redraws += 1
+            with redirect_stdout(io.StringIO()):
+                self._retention_obs, _ = self._inner.reset(
+                    seed=None if seed is None else seed + 1_000_003 * redraws)
+            offer = self._pick_offer()
+        self._features_row = self._get_features()
         if offer is None:
             return np.zeros(CUSTOMER_OBS_SIZE, dtype=np.float32), {"offer": None}
         self._current_offer = offer
@@ -173,11 +194,18 @@ class CustomerEnv(gym.Env):
         return df.iloc[0]
 
     def _pick_offer(self):
-        """Pick a balanced offer: 50% favorable, 50% unfavorable when both exist."""
+        """Pick the offer the customer sees in this episode.
+
+        Default: balanced, 50% favorable / 50% unfavorable when both exist.
+        With an offer_policy: the retention policy's choice (None if it does nothing).
+        """
         valid = self._inner.get_valid_actions()
         offers = [a for a in valid if a != DO_NOTHING_ACTION]
         if not offers:
             return None
+        if self._offer_policy is not None and self._rng.random() >= self._policy_mix:
+            action = int(self._offer_policy(self._retention_obs, valid))
+            return None if action == DO_NOTHING_ACTION else action
         customer = self._inner.customer_data
         favorable   = [a for a in offers if self._utility._am.is_favorable(a, customer)]
         unfavorable = [a for a in offers if not self._utility._am.is_favorable(a, customer)]

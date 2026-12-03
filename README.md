@@ -1,38 +1,121 @@
-# customer-churn-prediction
-Machine Learning for Customer Churn Prediction 
+# Customer Churn Prediction — Multi-Agent Customer Retention Learning Game
 
-# Abstract
-Customer Churn is a problem about customer discontinue a company's services or products. Machine learning techniques can be applied with purpose of predict if a customer 
-has probability of be churn, this information can help the company to take decisions for not lost clients. This work search explore different machine learning techniques
-to compare and get the best approach to solve this problem. 
+Machine Learning, semester 2026-III, Universidad Distrital Francisco José de Caldas — **Group 2**
+(Nelson David Posso Suarez, Javier Alejandro Penagos Hernandez, Nicolas Castro Rivera).
 
-# Methodology
+This repository holds the six workshops of the course and the final project on the
+[KKBox churn data](https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge).
+The final project is a **two-agent learning system for customer retention**:
 
-This project uses the Telco Customer Churn dataset to establish supervised-learning baselines for predicting customer churn. The workflow is to acquire and validate the data, examine its structure, target distribution, and data quality, preprocess it into suitable feature representations, and compare traditional machine-learning models using consistent evaluation metrics. These results provide a reference for later approaches and help assess the effect of the class imbalance.
+* a **retention agent** (DQN or PPO) chooses, for each manual-renewal subscriber, one of five
+  listening-based campaigns or no action;
+* a **customer agent** (PPO) decides whether to accept the offer;
+* the Workshop 1 **XGBoost judge** scores the customer's churn probability before and after an
+  accepted offer, and the drop (net of the offer's cost) is the retention agent's reward;
+* the Workshop 2 **weekly LSTM** and the Workshop 4 **VAE** are the retention agent's perception,
+  the Workshop 5 **WGAN-GP** generates synthetic customers for the LSTM, and the whole game is
+  moved to the Workshop 6 **ICU** domain (PhysioNet 2012) as an alert agent and a clinician agent.
 
-## Dataset Download and Integrity Verification
+The report is [`docs/final/group2_final_project.pdf`](docs/final/group2_final_project.pdf)
+(LaTeX sources in `docs/final/`).
 
-The dataset is available from [Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), published by BlastChar and identified there as originating from IBM Sample Data Sets. To reproduce the local setup:
+## Repository layout
 
-1. Open the dataset page and review its usage terms and attribution requirements. The page does not specify a standard open-source license; the dataset is used here for academic learning and analysis, with attribution to its source and original authors.
-2. Download the complete `WA_Fn-UseC_-Telco-Customer-Churn.csv` file. If it is provided in an archive, extract that CSV.
-3. Place the file at `data/WA_Fn-UseC_-Telco-Customer-Churn.csv` in the repository.
-4. Verify its SHA-256 checksum. The dataset provider does not supply a checksum; this value was calculated from the project copy as an integrity reference:
+| Path | Contents |
+|---|---|
+| `src/train.py`, `src/evaluate.py` | Entry points of the final project (see below) |
+| `src/agents/`, `src/environment/` | The agents and environments of the final project, re-exported from `workshops/wfinal` |
+| `workshops/wfinal/` | Final project code: environment, agents, training, experiments, reports, ICU ([README](workshops/wfinal/README.md)) |
+| `workshops/w1` … `workshops/w6` | Workshops 1–6 (tabular models, sequence models, RL, autoencoders, GANs, medical domain) |
+| `docs/` | LaTeX reports of every workshop and of the final project |
+| `src/w1_supervized_learning`, `src/w3_reinforcement_leraning` | Early versions of Workshops 1 and 3 (Telco data), kept for history |
 
-	```powershell
-	Get-FileHash .\data\WA_Fn-UseC_-Telco-Customer-Churn.csv -Algorithm SHA256
-	```
+The code of the final project stays in `workshops/wfinal` because it loads the models of the earlier
+workshops by relative path; `src/` is a thin layer over it with the structure the project brief asks for.
 
-	Expected SHA-256: `88BE4B93FBE0CC83421AF1C503794C97C342ECA914C1576DB7C276E61D61358A`.
+## Setup
 
-The CSV is approximately 977.5 KB (977,501 bytes) and contains 7,043 customer records with 21 columns: 20 customer/service features and the `Churn` target (`Yes` or `No`). The target contains 1,869 `Yes` and 5,174 `No` records, so the classes are imbalanced. The file is kept locally under `data/` and must be downloaded by each contributor.
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-# Repository Structure
-Repository has 3 important directories in the distribution
+Python 3.10 or newer. Everything runs on CPU; a GPU only speeds up the deep models of W2/W4/W5.
 
-**src:** has the code, is sectioned in the workshops specialization, like supervized learning, reinforcement learning, etc. 
+## Data
 
-**data:** contain the datasets, for that reason isn´t load in the remote repository, it´s specified in the env examples it use. 
+The KKBox data cannot be redistributed, so they are not in the repository.
 
-**docs:** has the documentation of the project, divided in the 6 workshops using latex and libraries for the continue working by the team.  
+1. Download the competition files from Kaggle (`members_v3`, `transactions`, `transactions_v2`,
+   `user_logs`, `user_logs_v2`, `train`, `train_v2`, all as `*.csv.7z`) into `workshops/data/`.
+2. Convert them to Parquet (needs the `7z` command):
+   ```bash
+   cd workshops
+   python -c "from w1.src.data_processing.utils import convert_raw_to_parquet; convert_raw_to_parquet('data')"
+   ```
+   This writes `workshops/data/parquet/*.parquet`.
+3. **Customer pools.** The first run of the environment samples the training pool of churned
+   manual-renewal customers and the five test pools, and caches them in
+   `workshops/wfinal/data/pool_users/`. The training pool is sampled **without a fixed seed**, so a
+   pool built from scratch contains other customers than the one of the report, and the numbers
+   differ by sampling noise. To reproduce the report exactly, copy the cached pools delivered with
+   the project (`.rl_pool_1500.pkl`, `.rl_pool_10000.pkl` and `pool_mixed_90c_10nc_*_ex.pkl`) into
+   that folder before running anything.
 
+The ICU experiments use [PhysioNet/CinC Challenge 2012](https://physionet.org/content/challenge-2012/)
+(sets A, B and C) in `workshops/data/physionet2012/`; the cache of ICU states that the agents read
+(`workshops/wfinal/medical/cache/states.npz`) is already in the repository.
+
+## Reproducing the final project
+
+All trained checkpoints are in `workshops/wfinal/checkpoints/` and all results in
+`workshops/wfinal/evaluations/results/`, so the report can be rebuilt without training anything:
+
+```bash
+python src/evaluate.py reports                         # every table and figure of the report
+cd docs/final && latexmk -pdf group2_final_project.tex  # the PDF
+```
+
+To train and evaluate from scratch (seeds 110–114; all runners are resumable):
+
+```bash
+# perception (W2, W4, W5)
+python src/train.py deep lstm
+python src/train.py deep vae
+python src/train.py deep lstm-w5
+
+# stage 1: customer agent; stage 2: one retention run (3 configurations, early stopping)
+python src/train.py customer
+python src/train.py retention --algo ppo --customer agent --variant 6_dl_only --seed 110
+python src/evaluate.py retention --algo ppo --variant 6_dl_only --seed 110 --trained-with agent --customer agent
+
+# the experiment grids of the report
+python src/train.py experiment ablation --seeds 110 111 112 113 114
+python src/train.py experiment crossplay
+python src/train.py experiment robustness --variant 6_dl_only
+python src/train.py experiment robustness --variant 7_norm_dl
+python src/train.py experiment coevolution          # iterated best responses (report: "Co-evolution")
+python src/train.py experiment icu-transfer
+python src/train.py experiment icu-multiagent
+python src/evaluate.py reports
+```
+
+Observation variants (`--variant`): `1_baseline` (48 raw features), `2_baseline_norm`,
+`3_baseline_traj`, `4_baseline_vae`, `5_baseline_dl`, `6_dl_only` (W2 + W4 only, the best),
+`7_norm_dl`, `8_dl_only_w5` (LSTM trained with W5 synthetic customers). Hyper-parameters, seeds and
+the stopping rule are listed in the report, Section 4 (Implementation).
+
+Approximate cost on a CPU laptop: one retention run 2–8 minutes, the full ablation (124 runs) 3.7 hours,
+an evaluation of 500 test episodes about 12 seconds.
+
+## Workshops
+
+| Workshop | Topic | Folder |
+|---|---|---|
+| W1 | Tabular churn classifiers; manual-renewal segment; XGBoost judge | `workshops/w1` |
+| W2 | Sequence models (LSTM/GRU) of 90-day customer histories | `workshops/w2` |
+| W3 | Retention as an MDP: DQN and PPO agents | `workshops/w3` |
+| W4 | Autoencoders and VAE customer representations | `workshops/w4` |
+| W5 | Synthetic customers with TimeGAN and WGAN-GP | `workshops/w5` |
+| W6 | Medical domain: ICU mortality (PhysioNet 2012) | `workshops/w6` |
+| Final | Multi-agent retention game and ICU transfer | `workshops/wfinal` |

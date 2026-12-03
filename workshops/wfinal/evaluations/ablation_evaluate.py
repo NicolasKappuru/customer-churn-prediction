@@ -62,6 +62,8 @@ def main() -> None:
     ap.add_argument("--pools", type=int, default=ev.N_POOLS)
     ap.add_argument("--episodes", type=int, default=ev.EPISODES_PER_POOL)
     ap.add_argument("--eval-seed", type=int, default=2025)
+    ap.add_argument("--no-perm", action="store_true",
+                    help="Skip the permutation tests of the deep blocks (faster; used by run_coevolution.py).")
     args = ap.parse_args()
 
     pools = ev.load_or_create_test_pools(args.pools, ev.N_CHURN_PER_POOL, ev.N_NON_CHURN_PER_POOL, 0)
@@ -104,7 +106,7 @@ def main() -> None:
                 for g, sub in df.groupby("segment_before")}
 
         # Does the policy use each deep block? (learned policies only)
-        if args.policy in ("ppo", "dqn"):
+        if args.policy in ("ppo", "dqn") and not args.no_perm:
             perm_dir = args.out.parent
             for block in DEEP_FEATURES:
                 with redirect_stdout(io.StringIO()):
