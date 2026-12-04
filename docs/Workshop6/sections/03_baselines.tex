@@ -1,0 +1,75 @@
+\section{Baseline Methods}
+\label{sec:baselines}
+
+\subsection{Workshop 1 results in the original domain}
+
+Workshop~1 trained three model families on 59 aggregated features per customer. They were tuned with
+Optuna on the February cohort and tested on the March cohort. Table~\ref{tab:w1_original} recalls the
+results on the manual renewal segment (113{,}048 March customers, 40.7\% churn). The two tree ensembles
+were the strongest models (AUROC about 0.78). The logistic regression was 2 points behind. On the full
+population, where the class imbalance is 14.6:1, the random forest reached an AUROC of 0.863 but an
+average precision of only 0.593.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Workshop 1 baselines on the KKBox manual renewal segment (March test cohort, threshold 0.5).}
+\label{tab:w1_original}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Log-loss} & \textbf{AUROC} & \textbf{AP} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+M1 Logistic regression & 0.588 & 0.758 & 0.691 & 0.625 & 0.673 & 0.648 \\
+M2 Random forest       & 0.569 & \textbf{0.780} & 0.716 & \textbf{0.667} & \textbf{0.692} & \textbf{0.679} \\
+M3 XGBoost             & \textbf{0.563} & 0.778 & \textbf{0.720} & 0.654 & 0.691 & 0.672 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main lesson of Workshop~1 for the medical task is methodological. Recency and frequency
+features (days since the last event, number of active days) carried most of the signal. The decision
+threshold must be chosen on a validation partition and not on the test set. Probabilities from models
+trained with heavy class weights are poorly calibrated. All three lessons reappear in the ICU data.
+
+\subsection{Published benchmarks for the medical task}
+
+Table~\ref{tab:published} lists the reference results we compare against. Only the Challenge scores use
+exactly our test set (set C) and our metrics. The deep-learning papers use other splits of the same
+12{,}000 stays. For example, Horn et al.~\cite{horn2020} train on 8{,}000 and test on 4{,}000 random stays,
+and ViTST~\cite{li2023} reports five random 80/10/10 splits. Their numbers are therefore indicative.
+Differences of one or two AUROC points between them and our models are not conclusive. A warning is
+needed about Raindrop: its original paper~\cite{zhang2022} reports an AUROC of 72.1 on ``P12'', but for a
+different label (length of stay longer than three days). The mortality result of Raindrop (82.8) comes
+from the re-evaluation in ViTST~\cite{li2023}. Comparing models with different label definitions is a
+common error, and we avoid it.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Published baselines for PhysioNet 2012 in-hospital mortality. ``Same protocol'' means test set C
+and the official scoring code.}
+\label{tab:published}
+\begin{tabularx}{\textwidth}{Ylcc}
+\toprule
+\textbf{Reference} & \textbf{Metric} & \textbf{Value} & \textbf{Same protocol} \\
+\midrule
+Challenge 2012, best Event 1 (official top ten)~\cite{silva2012} & Event 1 & 0.531 & Yes \\
+Challenge 2012, best Event 2 (official top ten)~\cite{silva2012} & Event 2 ($H$) & 12.82 & Yes \\
+GRU-D~\cite{che2018}, as reported by Horn et al.~\cite{horn2020} & AUROC / AUPRC & 0.863 / 0.537 & No (8k/4k split) \\
+Transformer, Horn et al.~\cite{horn2020} & AUROC / AUPRC & 0.863 / 0.528 & No (8k/4k split) \\
+SeFT-Attn, Horn et al.~\cite{horn2020} & AUROC / AUPRC & 0.851 / 0.524 & No (8k/4k split) \\
+mTAND-Full~\cite{shukla2021} & AUROC & 0.858 & No (sets A+B) \\
+Raindrop~\cite{zhang2022}, as reported by ViTST~\cite{li2023} & AUROC / AUPRC & 0.828 / 0.440 & No (80/10/10 splits) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Clinical baselines: SAPS-I and SOFA}
+
+The outcome files give the SAPS-I and SOFA score of each stay. To obtain probabilities we fit a
+one-variable logistic regression of the outcome on each score using the \code{fit} partition. This
+recalibration preserves the ranking of the score, so its AUROC is not affected. On set C, SAPS-I reaches an
+AUROC of 0.638 and SOFA 0.629 (Section~\ref{sec:evaluation}). These modest values agree with the low
+Event~1 of the SAPS-I baseline in the Challenge (0.313). They are also expected: the scores use only
+the worst values of the first 24 hours and were designed for case-mix adjustment, not for individual
+prediction.

@@ -252,3 +252,7 @@ workshops/eda/cache/
 
 # TimeGAN synthetic tensors (large, reproducible with workshops/w5/train_timegan.py)
 workshops/w5/artifacts/**/*.npy
+
+# Workshop 6: prepared tensors and synthetic data (rebuilt by 01_prepare_data.py / 05_gan_augmentation.py)
+workshops/w6/cache/
+workshops/w6/checkpoints/gan/*.npy

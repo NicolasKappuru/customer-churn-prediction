@@ -1,0 +1,269 @@
+\section{Interpretability Analysis}
+\label{sec:interpretability}
+
+\subsection{Methods}
+
+The statement asks for saliency maps such as Grad-CAM~\cite{selvaraju2017}, which highlight the image
+regions that drive a CNN prediction. Our inputs are not images, so we use the equivalent attribution
+methods for our two model families:
+\begin{itemize}[noitemsep]
+    \item \textbf{TreeSHAP for XGBoost}~\cite{lundberg2017,lundberg2020}. It decomposes the log-odds of each
+          prediction exactly into one additive contribution per feature. Positive values raise the risk of
+          death and negative values lower it. Because every feature belongs to one clinical series (e.g.\
+          \code{GCS_last}, \code{GCS_mean} and \code{GCS_count} belong to GCS), the contributions can be summed
+          per series.
+    \item \textbf{Integrated Gradients (IG) for the recurrent models}~\cite{sundararajan2017}. IG integrates the
+          gradient of the logit along a straight path from a baseline input $x'$ to the patient input $x$:
+          \begin{equation}
+          \mathrm{IG}_{t,c}(x) = (x_{t,c} - x'_{t,c}) \int_0^1 \frac{\partial f(x' + \alpha (x - x'))}{\partial x_{t,c}} \, d\alpha,
+          \end{equation}
+          approximated with 32 steps. The result is a map over (hour, channel), the temporal analogue of a
+          saliency map. The baseline is an ``empty stay'': every series at the \code{fit} median as if never
+          measured (mask 0, recency 48 h) and the static channels at their \code{fit} mean. The attributions
+          therefore explain how the patient differs from an unmeasured average patient. IG satisfies
+          completeness: the attributions sum to $f(x) - f(x')$.
+\end{itemize}
+To validate the explanations against medical knowledge, we compare them with the variables of SAPS-I, a
+score built by intensivists from the physiological variables known to predict death~\cite{legall1984}. We
+also measure how much attribution goes to \emph{physiological values} and how much to the \emph{measurement
+process} (counts, masks, recency). The code is in \code{src/interpretability.py} and
+\code{07_interpretability.py}. The models explained are W1 XGBoost and the selected recurrent model
+(GRU T0-frozen, seed 0).
+
+\subsection{Global explanations}
+
+Figure~\ref{fig:shap} shows the 20 features with the largest mean absolute SHAP value on set C. The last
+Glasgow Coma Scale is the strongest predictor, followed by age, total urine output, mean GCS and last BUN.
+The directions agree with clinical knowledge:
+\begin{itemize}[noitemsep]
+    \item a low GCS (coma) raises the risk;
+    \item older age raises it;
+    \item a high urine output lowers it (preserved renal perfusion);
+    \item a high BUN raises it (renal failure);
+    \item a low mean temperature raises it;
+    \item high lactate raises it (tissue hypoperfusion);
+    \item admission to the cardiac surgery recovery unit (\code{ICUType_2}) lowers it, because these are
+          mostly planned post-operative patients.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{xgb_shap_beeswarm.png}
+\caption{TreeSHAP summary of W1 XGBoost on set C (top 20 features). Each dot is a stay; colour is the
+feature value (red high, blue low); position is the contribution to the log-odds of death.}
+\label{fig:shap}
+\end{figure}
+
+Table~\ref{tab:global_series} and Figure~\ref{fig:global_attr} aggregate the attributions per clinical series.
+\textbf{Nine of the ten series with the most XGBoost attribution are SAPS-I variables} (GCS, urine, BUN, HR,
+temperature, glucose, age, WBC and systolic pressure). The only exception is weight. The ranking of the
+recurrent model is similar (Spearman correlation 0.77 between the two attribution profiles over all
+series), with GCS first in both. Two important differences, however, appear in the GRU explanations:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{The GRU relies on the measurement process.} 60\% of its attribution falls on mask and
+          recency channels, against 9\% for XGBoost (85\% of whose attribution is on physiological values).
+          The channels with the most IG attribution are the hours since the last MAP, temperature and urine
+          measurement, and the presence of systolic pressure measurements. An arterial line and frequent
+          charting signal that the clinical team considers the patient unstable. This is real information,
+          but it is information about \emph{clinician behaviour}, a known source of bias in EHR
+          models~\cite{agniel2018}.
+    \item \textbf{The GRU looks only at the end of the window.} 92\% of the IG attribution falls in the last
+          12 hours and less than 1\% in the first 12. The selected model has a frozen random recurrence (an
+          echo-state network~\cite{jaeger2001}) whose memory fades within a few hours, so the early course of
+          the stay barely influences the prediction. XGBoost sees the whole window through the \code{first},
+          \code{trend} and \code{min}/\code{max} features.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Share of total attribution per clinical series (top 15 by XGBoost). $\star$ = variable of SAPS-I.}
+\label{tab:global_series}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Series} & \textbf{SAPS-I} & \textbf{XGBoost SHAP share} & \textbf{Rank} & \textbf{GRU IG share} & \textbf{Rank} \\
+\midrule
+GCS & $\star$ & 0.145 & 1 & 0.078 & 1 \\
+Urine & $\star$ & 0.079 & 2 & 0.072 & 3 \\
+BUN & $\star$ & 0.065 & 3 & 0.031 & 12 \\
+HR & $\star$ & 0.049 & 4 & 0.052 & 7 \\
+Temp & $\star$ & 0.044 & 5 & 0.057 & 6 \\
+Glucose & $\star$ & 0.041 & 6 & 0.045 & 8 \\
+Age & $\star$ & 0.041 & 7 & 0.022 & 15 \\
+WBC & $\star$ & 0.033 & 8 & 0.018 & 22 \\
+Weight & & 0.031 & 9 & 0.037 & 9 \\
+SysABP & $\star$ & 0.030 & 10 & 0.070 & 4 \\
+PaO$_2$ & & 0.028 & 11 & 0.016 & 23 \\
+FiO$_2$ & & 0.028 & 12 & 0.013 & 27 \\
+Lactate & & 0.028 & 13 & 0.014 & 26 \\
+DiasABP & & 0.027 & 14 & 0.058 & 5 \\
+MAP & & 0.023 & 15 & 0.073 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{global_attribution.png}
+\caption{Left: attribution share per series for XGBoost (TreeSHAP) and the GRU (IG); $\ast$ marks SAPS-I
+variables. Right: share of the GRU attribution per hour of the stay.}
+\label{fig:global_attr}
+\end{figure}
+
+\subsection{Case-level explanations (15 test cases)}
+
+For the local analysis we fixed the max-Event~1 threshold of XGBoost on \code{tune} ($t = 0.32$) and selected
+15 stays of set C: the 5 deaths with the highest predicted risk (true positives, TP), the 5 deaths with
+the lowest risk (false negatives, FN) and the 5 survivors with the highest risk (false positives, FP).
+This choice deliberately includes the most confident errors, where explanations matter most. For every
+case we produce the input summary, both model outputs, the six largest SHAP contributions and an IG
+heatmap (series $\times$ hour). Table~\ref{tab:cases} summarises the 15 cases. Figures~\ref{fig:case_fn}
+and~\ref{fig:case_fp} show two of the errors in the main text, and all 15 figures (including the true
+positives, e.g.\ case 4 in Figure~\ref{fig:case_tp}) are in Appendix~\ref{app:cases}.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{The 15 test cases. Risk = predicted probability of death (XGBoost / GRU). Survival = days from ICU
+admission to death ($-1$: no death recorded); LOS = length of stay in days. Top factors from TreeSHAP
+(sign = effect on risk).}
+\label{tab:cases}
+\begin{tabularx}{\textwidth}{rllccccY}
+\toprule
+\textbf{\#} & \textbf{Type} & \textbf{ICU} & \textbf{Age} & \textbf{Risk} & \textbf{SAPS-I} & \textbf{Surv./LOS} & \textbf{Main SHAP factors} \\
+\midrule
+1 & TP & Surgical & 58 & 0.95 / 0.97 & 25 & 2 / 7 & GCS 3 (+), bilirubin 6.8 (+), lactate 8.5 (+) \\
+2 & TP & Medical & 60 & 0.95 / 0.95 & 26 & 2 / 3 & GCS 6 (+), bilirubin 6.9 (+), BUN 59 (+), lactate 8.1 (+) \\
+3 & TP & Medical & 45 & 0.94 / 0.91 & 19 & 7 / 8 & GCS 3 throughout (+), age 45 ($-$), lactate 3 (+) \\
+4 & TP & Surgical & 85 & 0.94 / 0.73 & 16 & 6 / 6 & GCS 3 (+), age 85 (+), 31 GCS checks (+) \\
+5 & TP & Medical & 69 & 0.93 / 0.90 & 21 & 4 / 4 & GCS 3 (+), BUN 70 (+), urine 990 mL (+) \\
+6 & FN & Card.\ surgery & 69 & 0.003 / 0.03 & 16 & 24 / 32 & GCS 15 ($-$), cardiac surgery unit ($-$), urine 4.5 L ($-$) \\
+7 & FN & Medical & 49 & 0.004 / 0.01 & 6 & 9 / 10 & age 49 ($-$), GCS 13 ($-$), BUN 11 ($-$), urine 7.0 L ($-$) \\
+8 & FN & Coronary & 60 & 0.006 / 0.01 & 7 & 6 / 16 & GCS 15 ($-$), age 60 ($-$), urine 6.8 L ($-$) \\
+9 & FN & Medical & 60 & 0.007 / 0.02 & 9 & 15 / 16 & GCS 14 ($-$), BUN 11 ($-$), urine 4.3 L ($-$) \\
+10 & FN & Card.\ surgery & 62 & 0.007 / 0.02 & 24 & 25 / 26 & GCS 15 and rising ($-$), cardiac surgery unit ($-$), urine 50 mL (+) \\
+11 & FP & Coronary & 56 & 0.90 / 0.89 & 23 & $-1$ / 45 & GCS 6 (+), urine 414 mL (+), BUN 61 (+), bilirubin 3.8 (+) \\
+12 & FP & Medical & 90 & 0.88 / 0.95 & 20 & 79 / 21 & age 90 (+), GCS 6.6 mean (+), BUN 39 (+) \\
+13 & FP & Surgical & 67 & 0.84 / 0.62 & 23 & 83 / 20 & GCS 7 (+), lactate 2.4 (+), 34 GCS checks (+) \\
+14 & FP & Medical & 66 & 0.80 / 0.68 & 22 & 159 / 63 & GCS 3 (+), BUN 38 (+), urine 10 mL (+) \\
+15 & FP & Medical & 51 & 0.79 / 0.54 & 18 & 15 / 5 & GCS 7 (+), bilirubin 7.6 (+), lactate 3.2 (+) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_10_FN_153082.png}
+\caption{Case 10 (FN). A cardiac surgery patient with SAPS-I 24 and SOFA 15 (multi-organ failure) and only
+50 mL of urine in 48 hours, who died on day 25. Both models give a risk below 3\%: the recovery of
+consciousness (GCS rising to 15) and the cardiac surgery unit outweigh the anuria, which SHAP does register as a
+risk factor. In the GRU heatmap, pressure and urine channels of the last hours push the risk up, but GCS,
+temperature and heart rate push it down.}
+\label{fig:case_fn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_14_FP_155754.png}
+\caption{Case 14 (FP). A medical patient in coma (GCS 3) with almost no urine output (10 mL) and BUN 38. The
+label says ``survived'', but the patient stayed 63 days in hospital and died on day 159, after discharge.}
+\label{fig:case_fp}
+\end{figure}
+
+\subsection{Validation against medical knowledge}
+
+\paragraph{Where the explanations are clinically sound.} In all five true positives the dominant factor is a
+deep coma (GCS 3--6), reinforced by markers of organ failure that intensivists recognise immediately: high
+bilirubin (liver), high BUN and low urine output (kidney) and high lactate (shock). The two models agree
+(both risks above 0.7). In four of the five false negatives the explanation is also coherent: the patient
+was conscious (GCS 13--15), younger than average, with normal BUN and several litres of urine. These
+patients looked stable at 48 hours and died later (days 6--24). The model is not ``wrong'' about the first 48
+hours; the outcome was decided by events after the observation window.
+
+\paragraph{Where the explanations are unreliable or contradict medical knowledge.}
+\begin{itemize}[noitemsep]
+    \item \textbf{Reassuring neurology masks organ failure (case 10).} A urine output of 50 mL in 48 hours
+          is anuria, and a SOFA of 15 indicates severe multi-organ failure. A clinician would consider this
+          patient at very high risk. The model registers the anuria (+0.21 log-odds) but lets the GCS recovery
+          (from sedation after surgery) and the cardiac surgery unit dominate. The explanation is faithful to
+          the model, but the model's reasoning is not clinically acceptable.
+    \item \textbf{Care intensity as evidence (cases 4, 13).} The number of GCS checks raises the risk. More
+          frequent neurological checks are ordered for patients the team worries about, so the model partly
+          reuses the clinicians' own judgement. This is useless as additional information to the same
+          clinicians, and dangerous if monitoring protocols change.
+    \item \textbf{Age as a strong factor (cases 3, 12).} Age 90 contributes +0.46 log-odds to case 12, and age
+          45 pulls case 3 down even with GCS 3 throughout. Age is a legitimate SAPS-I variable, but a model that
+          relies heavily on it risks under-treating the elderly if its output influences decisions.
+    \item \textbf{Recency over physiology in the GRU.} For the GRU, ``hours since the last MAP or temperature
+          measurement'' carries more attribution than the values themselves. A clinician cannot act on such
+          an explanation.
+\end{itemize}
+
+\paragraph{Expert review.} We did not have access to an intensivist to review the cases, which the statement
+recommends ``if possible''. Our validation is therefore indirect, through the SAPS-I variables and the
+physiology literature, and an expert review remains a necessary next step before any clinical use.
+
+\subsection{Failure modes on the whole test set}
+\label{sec:failure_modes}
+
+To check that the case observations are systematic, we characterised all errors of XGBoost on set C at the
+same threshold (295 TP, 290 FN, 227 FP, 3{,}188 TN; Tables~\ref{tab:failure} and~\ref{tab:time_to_death}).
+The survival time and length of stay are used here \emph{only for analysis}, never as features.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Profile of each outcome group on set C (XGBoost at the max-Event~1 threshold).}
+\label{tab:failure}
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{TP} & \textbf{FN} & \textbf{FP} & \textbf{TN} \\
+\midrule
+Stays & 295 & 290 & 227 & 3{,}188 \\
+Mean age & 70.4 & 69.0 & 70.2 & 63.4 \\
+Over 80 years & 33.6\% & 31.0\% & 35.7\% & 18.6\% \\
+Mean SAPS-I / SOFA & 18.8 / 9.9 & 14.6 / 6.7 & 18.0 / 9.5 & 13.8 / 5.9 \\
+Median day of death & 5 & 8 & -- & -- \\
+Death after day 14 & 13.9\% & 26.6\% & -- & -- \\
+Death recorded after discharge & -- & -- & 51.1\% & 28.1\% \\
+Mechanically ventilated & 86.1\% & 62.1\% & 81.5\% & 60.3\% \\
+Lactate measured & 83.7\% & 59.0\% & 78.0\% & 49.7\% \\
+In cardiac surgery recovery & 5.1\% & 10.7\% & 1.8\% & 25.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sensitivity of XGBoost by time from ICU admission to death (set C).}
+\label{tab:time_to_death}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Death on day} & \textbf{Deaths} & \textbf{Sensitivity} & \textbf{Mean predicted risk} \\
+\midrule
+$\leq 2$ & 121 & 0.75 & 0.53 \\
+3--7 & 209 & 0.48 & 0.36 \\
+8--14 & 137 & 0.46 & 0.33 \\
+15--30 & 91 & 0.35 & 0.26 \\
+$> 30$ & 27 & 0.33 & 0.27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four systematic failure modes emerge; they are discussed from the clinical point of view in
+Section~\ref{sec:deployment}:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Late deaths are missed.} Sensitivity falls from 0.75 for deaths within two days to 0.35
+          for deaths after two weeks. False negatives look like survivors at 48 hours: lower SAPS-I and SOFA,
+          less ventilation and fewer lactate measurements.
+    \item \textbf{Cardiac surgery recovery patients are missed.} Only 33\% of deaths in this unit are
+          detected, because the model has learned that this unit has a 4\% mortality rate (see also the
+          unit-level audit in Section~\ref{sec:fairness}).
+    \item \textbf{Many ``false'' positives are true high-risk patients.} 51\% of false positives died after
+          discharge, against 28\% of true negatives, and their median length of stay is 19 days (9 for TN).
+          The in-hospital label penalises correct recognition of severity.
+    \item \textbf{Risk tracks care intensity.} Every positive prediction is associated with more monitoring
+          (ventilation, lactate measured). The model is partly a detector of the team's concern.
+\end{enumerate}

@@ -1,0 +1,225 @@
+\section{Clinical Deployment Assessment}
+\label{sec:deployment}
+
+This section evaluates whether the system could be used in a real ICU. The judgement is ours, as
+engineering students, and is based on the evidence of the previous sections and the literature. It is
+not a substitute for clinical or regulatory expertise.
+
+\subsection{Clinical problem and stakeholders}
+
+The system estimates, at the 48th hour of an ICU stay, the probability that the patient will die before
+hospital discharge. It does not diagnose a disease or recommend a treatment. It is a \emph{risk
+stratification} tool. Its users would be intensivists and ICU nurses, who would see a risk value and its
+main contributing factors on the patient dashboard at the morning round. Palliative care teams could use
+it to start goals-of-care conversations earlier, and bed managers could use it for capacity planning. In the
+workflow, the score would complement, not replace, the bedside assessment and the established severity
+scores. A high-risk flag should trigger a structured review of the patient by the physician. It should never
+lead directly to a change in treatment or a limitation of care. This choice of role is the most important
+safety decision in the design: the model is \emph{advisory}, and the clinician remains the decision maker
+and can always override it.
+
+The original churn problem has the same structure. A risk score at a cutoff date is reviewed by a team that
+decides on an intervention, which in Workshop~3 was learned by an RL agent. We deliberately did
+\emph{not} transfer the W3 agent. In medicine, the actions (treatments, escalation, palliative care) have
+consequences that cannot be simulated from observational data without strong causal assumptions, and an
+automatic policy would be a far higher-risk device than a risk score.
+
+\subsection{Performance significance}
+
+Is an AUROC of 0.87 clinically meaningful? Three references help to answer. First, the model clearly
+improves on the standard first-day scores: SAPS-I reaches 0.64 on the same patients, and at a sensitivity of
+80\% it would flag 70\% of the ICU against 29\% for our model (Table~\ref{tab:operating_points}). Second, the
+performance is at the level of the published state of the art on this dataset: deep models report 0.83--0.86
+(Table~\ref{tab:published}), and on the official protocol our Event~1 (0.526) and Event~2 (13.6) are close to
+the Challenge winners (0.531, 12.82)~\cite{silva2012,johnson2012,citi2012}. Third, models built on much larger
+EHR data, with hundreds of thousands of patients, reach in-hospital mortality AUROCs of about
+0.93--0.94~\cite{rajkomar2018}. Our model, trained on 5{,}600 stays, has room to improve.
+
+Clinical meaning, however, depends on the decision. At the balanced operating point, a PPV of 0.40 means
+that 3 out of 5 alerts concern patients who survive. That is acceptable for a prompt to ``review this
+patient'', but not for any decision that reduces care. There is no regulatory AUROC threshold for approval.
+Regulators ask for evidence that the device performs as claimed for its intended use and population, with
+pre-specified endpoints~\cite{fda2021,collins2015}. Physicians' own predictions are at least as discriminative
+as the scores~\cite{sinuff2006}, so the true benchmark is the clinician plus the model against the clinician
+alone. That comparison requires a prospective study we could not perform. Finally, all our evidence comes from
+one hospital around 2001--2008 (MIMIC-II~\cite{saeed2011}). A widely deployed sepsis model fell from a
+reported AUROC of 0.76--0.83 to 0.63 in external validation~\cite{wong2021}, so we expect a similar drop in a
+Colombian ICU.
+
+\subsection{Failure mode analysis}
+
+From the test set we identified five common failure modes (Section~\ref{sec:failure_modes}). For each one we
+give a concrete example, assess the possible harm and describe how a clinician could catch it.
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Late deaths after a stable first 48 hours.} \emph{Example:} case 9, a 60-year-old medical
+          patient with GCS 14, normal BUN and 4.3 L of urine, predicted risk 0.7\%, who died on day 15.
+          Sensitivity is 0.35 for deaths after two weeks. \emph{Harm:} high if the low score creates false
+          reassurance and reduces vigilance. \emph{Catch:} the score describes the first 48 hours only. It must
+          be recomputed daily with a sliding window and displayed with its time stamp, and clinicians must be
+          trained that a low score is not a prognosis of survival.
+    \item \textbf{Organ failure hidden by a reassuring neurological status.} \emph{Example:} case 10, a cardiac
+          surgery patient with 50 mL of urine in 48 hours and SOFA 15, predicted risk 0.7\%, who died on day 25.
+          The recovery of GCS and the low-risk unit dominated the prediction. \emph{Harm:} high: anuria and
+          multi-organ failure require immediate action. \emph{Catch:} the clinician sees the urine output on the
+          chart. The system should also include hard safety rules (anuria, lactate above 4 mmol/L, vasopressor
+          need) that raise an alert independently of the model.
+    \item \textbf{Under-detection in the cardiac surgery recovery unit.} \emph{Example:} case 6, a 69-year-old
+          cardiac surgery patient, predicted risk 0.3\%, who died on day 24. Only 33\% of the deaths in this
+          unit are detected, because the model learned the low base rate (4.3\%). \emph{Harm:} moderate. These
+          patients are closely monitored, but the rare complications (tamponade, low cardiac output, stroke)
+          are severe. \emph{Catch:} report unit-specific performance, use unit-specific thresholds, and accept
+          that the tool is less useful in this unit.
+    \item \textbf{``False'' positives who are truly at risk.} \emph{Example:} case 14, a medical patient in coma
+          (GCS 3) with almost no urine output, predicted risk 0.80, labelled ``survived'' but hospitalised for
+          63 days and dead on day 159. 51\% of false positives died after discharge. \emph{Harm:} low for the
+          patient: the alert is clinically justified. The harm is to trust, because the evaluation
+          under-estimates the PPV and alert fatigue grows. \emph{Catch:} clinicians recognise the severity
+          themselves. The fix is on the label side: evaluate 30-day or 1-year mortality as well.
+    \item \textbf{Risk driven by care intensity instead of physiology.} \emph{Example:} case 4, where 31 GCS
+          checks add +0.25 log-odds; for the GRU, 60\% of the attribution falls on mask and recency channels.
+          \emph{Harm:} moderate and systemic. The model can amplify the team's existing concern and fail when
+          protocols change, for example if a new policy charts GCS hourly for everyone. \emph{Catch:} an
+          explanation that cites monitoring frequency instead of values should be flagged as low-confidence. At
+          the model level, a version without process features should be validated, and the frequency of
+          measurements should be monitored for drift after deployment.
+\end{enumerate}
+
+\subsection{Regulatory pathway}
+
+Under the IMDRF framework~\cite{imdrf2014}, software that informs clinical management of a critical condition
+(ICU patients) is SaMD of category II or III. The FDA clinical decision support guidance~\cite{fda2022cds}
+keeps software that processes physiological signals or patterns from monitoring systems under device
+regulation, and the time-critical nature of ICU decisions does not let the clinician independently review
+the basis of every recommendation. Our system would therefore be a device. With no clear predicate for an
+in-hospital mortality predictor, the most likely United States route is a \emph{De Novo} request for a
+Class~II device with special controls. A 510(k) would apply only if a substantially equivalent device
+existed, and a PMA would apply if the output drove life-sustaining treatment decisions, which our advisory
+design avoids. Because we would want to retrain the model as data accumulate, the submission should include a
+\emph{predetermined change control plan} that specifies what may change (retraining data, recalibration),
+how it is validated and how performance is monitored~\cite{fda2019,fda2021,fda2024pccp}. In Colombia, INVIMA
+regulates medical devices under Decree 4725 of 2005~\cite{decreto4725}. Software is not addressed
+specifically there, and international guidance would likely be followed. In the European Union, the device
+would fall under the Medical Device Regulation and be a high-risk AI system under the AI Act~\cite{euaiact2024}.
+The main obstacles are the external clinical validation on the target population, a quality management system
+for the software life cycle and the documentation of training data and subgroup performance.
+
+\subsection{Privacy and compliance}
+
+PhysioNet 2012 is de-identified and openly licensed (ODC-By), so our development did not involve protected
+health information. A deployed system would. In the United States, the HIPAA Privacy and Security
+Rules~\cite{hipaa} require minimum-necessary access, audit trails, encryption and business associate
+agreements with any vendor that hosts the model. In Colombia, health data are sensitive data under Law 1581 of
+2012~\cite{ley1581}. Their processing requires explicit, informed authorisation or a legal basis, a defined
+purpose, and security measures. We would handle sensitive data as follows:
+\begin{itemize}[noitemsep]
+    \item run inference inside the hospital network, so that raw records never leave the institution;
+    \item de-identify any data used for retraining or monitoring (removing names, identifiers and exact
+          dates, as MIMIC does);
+    \item keep a data-governance board that approves secondary uses;
+    \item log every prediction with its model version for traceability.
+\end{itemize}
+Patient consent for the clinical use of a decision-support tool is usually covered by the general consent to
+care. Using the data to retrain the model is secondary use and needs ethics committee approval or specific
+consent. Finally, the model and its explanations could themselves reveal information (for example, membership
+inference on rare patients), so access to the model must be controlled like access to the record.
+
+\subsection{Fairness and bias}
+\label{sec:fairness}
+
+Medical data encode historical patterns of care, and aggregate AUROC can hide subgroup
+failures~\cite{oakdenrayner2020,gianfrancesco2018,obermeyer2019}. We audited the models on set C by age band,
+sex and ICU type (Table~\ref{tab:fairness}, Figure~\ref{fig:fairness}). PhysioNet 2012 does not include race,
+ethnicity, insurance or hospital, and it comes from a single centre. We therefore could not audit those
+attributes, which is itself a significant limitation for deployment in a different population.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Subgroup audit of W1 XGBoost on set C. Sensitivity and PPV at the Se $\geq$ 0.80 threshold chosen on
+\code{tune}; calibration-in-the-large = mean predicted risk $-$ observed mortality.}
+\label{tab:fairness}
+\begin{tabular}{llrrccccc}
+\toprule
+\textbf{Attribute} & \textbf{Group} & \textbf{$n$} & \textbf{Deaths} & \textbf{AUROC [95\% CI]} & \textbf{Se} & \textbf{PPV} & \textbf{Calib.} \\
+\midrule
+Age & $< 65$ & 1{,}825 & 197 & 0.879 [0.851, 0.906] & 0.73 & 0.38 & $-0.016$ \\
+    & 65--80 & 1{,}312 & 199 & 0.871 [0.841, 0.897] & 0.78 & 0.39 & $-0.023$ \\
+    & $> 80$ & 863 & 189 & 0.838 [0.809, 0.867] & 0.86 & 0.44 & $-0.042$ \\
+\midrule
+Sex & Female & 1{,}768 & 285 & 0.868 [0.845, 0.889] & 0.80 & 0.42 & $-0.028$ \\
+    & Male & 2{,}228 & 300 & 0.877 [0.858, 0.896] & 0.78 & 0.39 & $-0.021$ \\
+\midrule
+ICU type & Cardiac surgery recovery & 874 & 46 & 0.899 [0.840, 0.942] & 0.63 & 0.43 & $-0.015$ \\
+    & Coronary care & 602 & 71 & 0.839 [0.790, 0.887] & 0.65 & 0.32 & $-0.012$ \\
+    & Medical & 1{,}376 & 291 & 0.842 [0.818, 0.866] & 0.83 & 0.41 & $-0.032$ \\
+    & Surgical & 1{,}148 & 177 & 0.872 [0.847, 0.897] & 0.81 & 0.42 & $-0.028$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fairness_auroc.png}
+\caption{AUROC by subgroup on set C (95\% bootstrap intervals) for XGBoost, the selected GRU and SAPS-I.}
+\label{fig:fairness}
+\end{figure}
+
+Three disparities appear:
+\begin{itemize}[noitemsep]
+    \item \textbf{Elderly patients.} Discrimination is lowest in patients over 80 (0.838 vs.\ 0.879 under 65)
+          and their risk is underestimated by 4.2 percentage points, the largest calibration error of any
+          group. The selected GRU shows the same pattern (0.819 vs.\ 0.881). Elderly patients have more
+          comorbidities and more limitations of treatment, which the data do not record.
+    \item \textbf{Coronary care and medical units.} AUROC is about 0.84 against 0.87--0.90 in surgical units,
+          and the sensitivity in coronary care is only 0.65 at a threshold designed for 0.80.
+    \item \textbf{Sex.} The difference is small (0.868 vs.\ 0.877) with overlapping intervals.
+\end{itemize}
+The model underestimates mortality in every group because of the general calibration shift discussed in
+Section~\ref{sec:evaluation}. To address these disparities we would recalibrate per age band and unit
+(Platt scaling per stratum), use unit-specific thresholds, report subgroup metrics in every monitoring
+cycle, collect race, ethnicity and socioeconomic variables for auditing (not as model inputs) and validate
+in hospitals with different populations before use.
+
+\subsection{Explainability for clinicians}
+
+Clinicians can understand the XGBoost explanations: each prediction comes with a ranked list of factors
+expressed in clinical units (``last GCS = 3, +1.16''; ``total urine = 990 mL, +0.27''). Nine of the ten most
+important series are the same ones that intensivists use in SAPS-I. A risk score accompanied by its top
+three factors is actionable: it tells the clinician what to re-examine, and it lets them reject the score when
+a factor is an artefact or already explained (for example, a low GCS caused by sedation rather than brain
+injury). The recurrent model is less explainable. Its attributions are spread over hours and channels, and
+they rely on monitoring patterns, which a clinician cannot act on. This is a strong argument for deploying the
+tabular model, which is also the most accurate. Simpler and intelligible models are often preferred in
+clinical practice for this reason~\cite{caruana2015}. Two cautions apply. Explanations describe the model,
+not the patient's biology, so they can be faithful and still clinically wrong (case 10). And they have not yet
+been evaluated by intensivists, which must happen before deployment.
+
+\subsection{Deployment challenges}
+
+A deployment would require engineering and organisational changes:
+\begin{itemize}[noitemsep]
+    \item \textbf{Data pipeline.} Real-time extraction of the 34 series from the hospital information system,
+          with the same unit conversions and range checks as \code{medical_preprocessing.py}. Mapping local
+          laboratory codes and units is usually the largest effort.
+    \item \textbf{Local validation and recalibration.} A silent period in which the model scores patients without
+          showing the result, so that discrimination, calibration and subgroup performance can be measured on the
+          local population before activation.
+    \item \textbf{Monitoring and drift detection.} Monthly reports of AUROC, calibration ($H$), alert rate and
+          subgroup metrics; input-drift monitors on the distribution of each series and on the frequency of
+          measurement, which our model depends on; and predefined thresholds that trigger
+          recalibration~\cite{finlayson2021}.
+    \item \textbf{Retraining under a change control plan}, with versioned data, code and checkpoints. Our
+          repository already stores every checkpoint, prediction and metric of this report, so the same
+          process could be audited.
+    \item \textbf{User training and interface.} Clinicians must know the intended use, the limitations
+          (48-hour snapshot, single-centre training, weaker performance in the elderly and in cardiac
+          surgery), and how to report suspected errors. The interface must show the score with its time stamp,
+          its top factors and a clear statement that it is advisory.
+    \item \textbf{Governance.} A clinical owner, an incident review process, and a decision procedure for
+          suspending the model.
+\end{itemize}
+Given the current evidence (a single historical centre, no external validation, no expert review of the
+explanations, under-detection of late deaths and of some units), our assessment is that the system is
+\textbf{not ready for clinical use}. It is a sound research prototype for the next steps: external
+validation on a recent multi-centre database such as MIMIC-IV or eICU, and a silent prospective pilot.

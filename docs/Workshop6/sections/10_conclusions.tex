@@ -1,0 +1,79 @@
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+
+\subsection{Summary of transfer success}
+
+We moved the churn system of Workshops~1--5 to the prediction of in-hospital mortality in the ICU, a
+problem with the same structure: entities with an irregular event history, static descriptors and a rare
+exit event. The main conclusions are:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{The method transfers; the weights do not.} The W1 recency/frequency/trend features, the
+          W1/W2 tuning and thresholding protocol and the W2 architecture produce competitive medical models:
+          XGBoost reaches an AUROC of 0.873 and an AUPRC of 0.582 on the official test set. That is 0.235 AUROC
+          above SAPS-I and at the level of published deep models for the same data. Loading the KKBox recurrent
+          weights, frozen or fine-tuned, gives no significant gain over training from scratch
+          ($p \geq 0.31$) or over a frozen \emph{random} recurrence. In-domain forecaster pretraining is
+          worse ($p = 0.005$). This is an honest negative result. Music listening and organ physiology share
+          a data format but not dynamics.
+    \item \textbf{Simple models are enough.} Logistic regression on the aggregates is statistically
+          indistinguishable from XGBoost (0.872 vs.\ 0.873, $p = 0.67$), has the best Event~1 (0.526, close to
+          the Challenge winner's 0.531) and is easier to explain. As in KKBox, sequence models match but do not
+          beat aggregates.
+    \item \textbf{Unsupervised and generative components do not transfer as predictors.} The W4 autoencoders
+          give AUROC 0.69 as anomaly detectors and 0.78 through their latent code, the same pattern as in
+          KKBox. The W5 GAN reproduces monitoring patterns but not the physiology of dying, and its synthetic
+          deaths do not improve the classifiers.
+    \item \textbf{Medical adaptation matters for safety more than for AUROC.} Cleaning and missingness channels
+          do not change discrimination, but recalibration reduces the Hosmer--Lemeshow statistic from 82.5 to
+          17.4 (13.6 with class weights). Cleaning also makes the explanations clinically readable.
+\end{enumerate}
+
+\subsection{Clinical implications}
+
+The explanations largely agree with intensive-care knowledge (coma, renal failure, age, lactate), which makes
+the model credible to clinicians. The analysis also reveals behaviours that would be unacceptable without
+safeguards: deaths after a stable first 48 hours are missed (sensitivity 0.35 after two weeks), severe organ
+failure can be outweighed by a recovered consciousness, risk is underestimated in patients over 80, and the
+recurrent model relies on how often patients are measured. A deployable version must keep the clinician as
+the decision maker. It should be recomputed daily, be recalibrated per subgroup, be combined with hard safety
+rules and be monitored for drift.
+
+\subsection{Limitations}
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Single historical centre:} MIMIC-II, Boston, 2001--2008. There is no external validation,
+          and it lacks race, ethnicity, insurance and hospital variables for the fairness audit.
+    \item \textbf{Label:} in-hospital death ignores deaths after discharge, which penalises half of our false
+          positives.
+    \item \textbf{Compute:} everything ran on a 2-core CPU. The GAN used 15\% of the Workshop~5 training
+          budget, the sequence arms three seeds each and the W1 models 15--40 Optuna trials. More seeds and
+          longer GAN training could change small differences, though not the conclusions about transfer.
+    \item \textbf{Architecture fixed for transfer:} the recurrent models kept the W2 shape ($2 \times 64$)
+          so that the KKBox weights fit. Models designed for irregular sampling (GRU-D, mTAND) were cited but not
+          re-implemented.
+    \item \textbf{No expert review:} the explanations were validated against SAPS-I and the literature, not by
+          intensivists.
+\end{itemize}
+
+\subsection{Path to real-world deployment and future work}
+
+\begin{enumerate}[noitemsep]
+    \item External validation on a recent multi-centre database (MIMIC-IV, eICU), and ideally on data from a
+          Colombian hospital, reporting discrimination, calibration and subgroup performance.
+    \item A sliding-window version that updates the risk every day, to address late deaths, and an evaluation
+          of 30-day and one-year mortality labels.
+    \item Subgroup recalibration and unit-specific thresholds, plus a variant without process features to
+          measure how much the model depends on clinician behaviour.
+    \item Review of the 15 case explanations, and of a larger random sample, by intensivists.
+    \item A silent prospective pilot, followed by a regulatory strategy (De Novo with a predetermined change
+          control plan in the United States; INVIMA and Law 1581 compliance in Colombia).
+    \item For the final multi-agent project, the medical components can act as the ``environment model''
+          (risk and its explanation), while the W3 agents remain in the churn domain, where interventions can be
+          simulated safely.
+\end{enumerate}
+
+Workshop~6 showed us that a model with a good AUROC is the beginning of a medical AI system, not the end.
+Most of the work that separates our prototype from a clinical tool is in validation, calibration, fairness,
+explanation and governance. These steps are less visible than a new architecture but decide whether a
+model helps or harms patients.
