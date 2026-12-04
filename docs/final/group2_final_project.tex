@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[justification=centering]{caption}
+
+% Same page style as the workshop reports
+\geometry{a4paper, margin=1in}
+\setstretch{1.5}
+\setlength{\emergencystretch}{3em}
+\captionsetup[table]{labelfont=bf, justification=centering, singlelinecheck=false}
+\captionsetup[figure]{font=small, labelfont=bf, justification=centering, singlelinecheck=false}
+
+% Notation helpers
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Machine Learning for Customer Churn Prediction\\[0.3em]\large Final Project: A Multi-Agent Customer Retention Learning Game}
+\author{Nelson David Posso Suarez \\ Javier Alejandro Penagos Hernandez \\ Nicolas Castro Rivera \\[0.5em] \small Group 2}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{sections/introduction}
+
+\input{sections/background}
+
+\input{sections/system_design}
+
+\input{sections/implementation}
+
+\input{sections/experiments}
+
+\input{sections/multiagent_analysis}
+
+\input{sections/domain_integration}
+
+\input{sections/conclusions}
+
+\input{sections/references}
+
+\end{document}

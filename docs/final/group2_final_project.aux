@@ -1,0 +1,356 @@
+\relax 
+\providecommand\babel@aux[2]{}
+\@nameuse{bbl@beforestart}
+\babel@aux{english}{}
+\citation{gupta2006clv}
+\citation{neslin2006}
+\citation{lemmens2006}
+\citation{verbeke2012}
+\citation{ascarza2018}
+\citation{kkbox2017}
+\citation{busoniu2008}
+\citation{hernandezleal2019}
+\citation{stackelberg1934}
+\citation{conitzer2006}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{4}{}\protected@file@percent }
+\newlabel{sec:intro}{{1}{4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Motivation}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Why the problem is multi-agent}{4}{}\protected@file@percent }
+\citation{neslin2006}
+\citation{lemmens2006}
+\citation{verbeke2012}
+\citation{ascarza2018review}
+\citation{pednault2002}
+\citation{shani2005}
+\citation{theocharous2015}
+\citation{shapley1953}
+\citation{littman1994}
+\citation{tan1993}
+\citation{claus1998}
+\citation{bowling2002}
+\citation{hu2003}
+\citation{tampuu2017}
+\citation{leibo2017}
+\citation{busoniu2008}
+\citation{hernandezleal2019}
+\citation{lanctot2017}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Contributions}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Related work}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Churn prediction and retention targeting.}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reinforcement learning for customer decisions.}{5}{}\protected@file@percent }
+\citation{komorowski2018}
+\citation{gottesman2019}
+\citation{cvach2012}
+\citation{taylor2009transfer}
+\citation{pan2010transfer}
+\citation{kkbox2017}
+\@writefile{toc}{\contentsline {paragraph}{Multi-agent reinforcement learning.}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reinforcement learning and transfer in healthcare.}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Structure of the report}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background}{6}{}\protected@file@percent }
+\newlabel{sec:background}{{2}{6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The KKBox domain}{6}{}\protected@file@percent }
+\newlabel{sec:bg_domain}{{2.1}{6}}
+\citation{chen2016xgboost}
+\citation{hochreiter1997}
+\citation{kingma2014vae}
+\citation{higgins2017beta}
+\citation{yoon2019}
+\citation{goodfellow2014gan}
+\citation{gulrajani2017}
+\citation{sutton2018}
+\citation{watkins1992}
+\citation{mnih2015}
+\citation{schulman2017}
+\citation{schulman2016gae}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Churn models used as components}{7}{}\protected@file@percent }
+\newlabel{sec:bg_models}{{2.2}{7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Single-agent reinforcement learning}{7}{}\protected@file@percent }
+\newlabel{sec:bg_rl}{{2.3}{7}}
+\citation{shapley1953}
+\citation{littman1994}
+\citation{nash1951}
+\citation{stackelberg1934}
+\citation{conitzer2006}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Multi-agent reinforcement learning}{8}{}\protected@file@percent }
+\newlabel{sec:bg_marl}{{2.4}{8}}
+\@writefile{toc}{\contentsline {paragraph}{Markov games.}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Solution concepts.}{8}{}\protected@file@percent }
+\citation{laurent2011}
+\citation{hernandezleal2019}
+\citation{claus1998}
+\citation{matignon2012}
+\citation{bowling2002}
+\citation{hu2003}
+\citation{lanctot2017}
+\citation{silva2012physionet}
+\citation{legall1984saps}
+\citation{cvach2012}
+\citation{gottesman2019}
+\citation{pan2010transfer}
+\citation{taylor2009transfer}
+\@writefile{toc}{\contentsline {paragraph}{Non-stationarity.}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Evaluating adaptation.}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}The medical domain}{9}{}\protected@file@percent }
+\newlabel{sec:bg_medical}{{2.5}{9}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}System Design}{10}{}\protected@file@percent }
+\newlabel{sec:design}{{3}{10}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces One episode of the two-agent system. In part A the judge scores a real customer, the Workshop~2 and Workshop~4 models add their perception, and the retention agent chooses one valid action. In part B the frozen customer agent accepts or rejects the offer. An accepted offer is written into the customer's logs and the judge scores the customer again; a rejected one leaves the churn probability unchanged and costs nothing.\relax }}{10}{}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:system_overview}{{1}{10}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Architecture}{10}{}\protected@file@percent }
+\newlabel{sec:design_arch}{{3.1}{10}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}The environment and the game}{11}{}\protected@file@percent }
+\newlabel{sec:design_env}{{3.2}{11}}
+\@writefile{toc}{\contentsline {paragraph}{Customers.}{11}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Episodes.}{11}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Rewards.}{11}{}\protected@file@percent }
+\newlabel{eq:r_ret}{{3}{11}}
+\newlabel{eq:u_cust}{{4}{12}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Actions}{12}{}\protected@file@percent }
+\newlabel{sec:design_actions}{{3.3}{12}}
+\@writefile{toc}{\contentsline {paragraph}{Validity.}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Effect.}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cost and favourability.}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}The retention agent}{13}{}\protected@file@percent }
+\newlabel{sec:design_retention}{{3.4}{13}}
+\@writefile{toc}{\contentsline {paragraph}{Observation.}{13}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Observation of the retention agent. It joins the judge features (raw, normalised or absent), the churn probability and the deep-learning blocks; the table lists the seven variants of the ablation.\relax }}{14}{}\protected@file@percent }
+\newlabel{fig:retention_observation}{{2}{14}}
+\@writefile{toc}{\contentsline {paragraph}{DQN.}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{PPO.}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Networks and actions of the retention agent. DQN and PPO use the same two hidden layers of 128 units, and invalid actions are masked before the agent acts. Each action is valid only for the customers described in the table and has its own cost.\relax }}{15}{}\protected@file@percent }
+\newlabel{fig:retention_networks}{{3}{15}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}The customer agent}{15}{}\protected@file@percent }
+\newlabel{sec:design_customer}{{3.5}{15}}
+\@writefile{toc}{\contentsline {paragraph}{Observation.}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Network.}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Training.}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The customer agent inside the game.}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The static customer.}{16}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The customer agent. The customer features and the offer go through separate branches before a shared layer. Its utility rewards accepting favourable offers and rejecting unfavourable ones. The same favourability rules set the acceptance probabilities of the static customer used as the alternative partner.\relax }}{16}{}\protected@file@percent }
+\newlabel{fig:customer_agent}{{4}{16}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Training and evaluation protocol}{16}{}\protected@file@percent }
+\newlabel{sec:design_training}{{3.6}{16}}
+\@writefile{toc}{\contentsline {paragraph}{Stage 1.}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Stage 2.}{17}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Stage 3.}{17}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Training and evaluation. The customer agent is trained and frozen first; the retention agent then learns a best response against the static customer or the customer agent, and every policy is evaluated on five test pools that exclude the training and validation customers.\relax }}{17}{}\protected@file@percent }
+\newlabel{fig:training_pipeline}{{5}{17}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Implementation}{17}{}\protected@file@percent }
+\newlabel{sec:implementation}{{4}{17}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Code organisation}{18}{}\protected@file@percent }
+\newlabel{sec:impl_code}{{4.1}{18}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Where each part of the system is in the repository. Paths are relative to \texttt  {workshops/wfinal} unless they start with \texttt  {src/}, which is at the repository root and re-exports or calls the code on the right.\relax }}{18}{}\protected@file@percent }
+\newlabel{tab:code_map}{{1}{18}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}One experiment from start to end}{18}{}\protected@file@percent }
+\newlabel{sec:impl_pipeline}{{4.2}{18}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Hyper-parameters}{19}{}\protected@file@percent }
+\newlabel{sec:impl_hparams}{{4.3}{19}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Reproducibility}{19}{}\protected@file@percent }
+\newlabel{sec:impl_repro}{{4.4}{19}}
+\@writefile{toc}{\contentsline {paragraph}{Seeds.}{19}{}\protected@file@percent }
+\citation{kkbox2017}
+\citation{silva2012physionet}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Hyper-parameters of the learned components. Values in braces are the three configurations trained for every run of the retention agent; the best one on validation is kept.\relax }}{20}{}\protected@file@percent }
+\newlabel{tab:hparams}{{2}{20}}
+\@writefile{toc}{\contentsline {paragraph}{Paired evaluation.}{20}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Artefacts.}{20}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Data.}{20}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Errors we found and fixed.}{21}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Results and Analysis}{21}{}\protected@file@percent }
+\newlabel{sec:experiments}{{5}{21}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Learning curves}{21}{}\protected@file@percent }
+\newlabel{sec:exp_learning}{{5.1}{21}}
+\@writefile{toc}{\contentsline {paragraph}{Retention agent.}{21}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Validation return of the retention agent during training (variant 6, mean over five seeds, band = $\pm $ one standard deviation), for the three configurations of each algorithm. The dashed line is the best configuration of variant 7. Each validation uses the same 100 episodes of the validation customers.\relax }}{22}{}\protected@file@percent }
+\newlabel{fig:learning_retention}{{6}{22}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Convergence of the retention agent over the 420 training runs (seven variants, five seeds, three configurations) of each algorithm and partner. No run diverged or reached the 10{,}000-episode cap.\relax }}{22}{}\protected@file@percent }
+\newlabel{tab:convergence}{{3}{22}}
+\@writefile{toc}{\contentsline {paragraph}{Customer agent.}{22}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Training of the customer agent (50{,}000 episodes, validation every 1{,}000 episodes on 200 episodes). Left: validation return. Right: share of offers accepted in validation, by offer.\relax }}{23}{}\protected@file@percent }
+\newlabel{fig:learning_customer}{{7}{23}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Strategy evolution}{23}{}\protected@file@percent }
+\newlabel{sec:exp_strategy}{{5.2}{23}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Share of validation decisions given to each action during training (variant 6, mean over five seeds and three configurations; a point is shown while at least six of the 15 runs are still training).\relax }}{24}{}\protected@file@percent }
+\newlabel{fig:strategy_evolution}{{8}{24}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Inter-agent dynamics}{24}{}\protected@file@percent }
+\newlabel{sec:exp_dynamics}{{5.3}{24}}
+\@writefile{toc}{\contentsline {paragraph}{How the customer agent responds to offers.}{24}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces What each action does on the test pools, for the learned policies of variants 6 and 7 (20 policies per customer). Share of decisions, acceptance rate, mean reward per decision, and, for accepted offers, the mean drop in churn probability and the share with no drop at all. Values against the customer agent / the static customer.\relax }}{24}{}\protected@file@percent }
+\newlabel{tab:actions}{{4}{24}}
+\@writefile{toc}{\contentsline {paragraph}{How the retention agent responds to the customer.}{24}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-play.}{25}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Cross-play. Each retention policy is evaluated against the customer it was trained with (diagonal) and against the other one. Return $\times 10^{-3}$ and customer utility per episode, mean over five seeds. The last column compares, against the customer agent, the policies trained with the agent and with the static customer (paired by seed).\relax }}{25}{}\protected@file@percent }
+\newlabel{tab:crossplay}{{5}{25}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Emergent behaviours}{25}{}\protected@file@percent }
+\newlabel{sec:exp_emergent}{{5.4}{25}}
+\@writefile{toc}{\contentsline {paragraph}{Content re-engagement as a cheap lottery ticket.}{25}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Offers that change nothing.}{26}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Strategies by trajectory shape.}{26}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{A shortcut in the customer agent.}{26}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Comparison with the baselines}{26}{}\protected@file@percent }
+\newlabel{sec:exp_baselines}{{5.5}{26}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Test return ($\times 10^{-3}$, mean $\pm $ s.d.\ over five seeds) of every retention policy, with the change against the cheapest-valid-offer rule (heuristic) of the same customer, and the number of seeds that beat it. The heuristic and the random policy are deterministic given the test draws, so they have no spread.\relax }}{27}{}\protected@file@percent }
+\newlabel{tab:baselines}{{6}{27}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Other test metrics, averaged over the 70 learned policies of each customer (seven variants, two algorithms, five seeds), against the two reference policies. Success is the share of episodes in which the churn probability falls; acceptance is the share of offers accepted; intervention is the share of customers who receive an offer.\relax }}{27}{}\protected@file@percent }
+\newlabel{tab:success}{{7}{27}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Ablation study}{27}{}\protected@file@percent }
+\newlabel{sec:exp_ablation}{{5.6}{27}}
+\@writefile{toc}{\contentsline {paragraph}{Without reinforcement learning.}{27}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Without the customer agent.}{27}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Without deep learning.}{28}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Ablation of the deep-learning inputs. Change in test return against variant 1 (raw features), paired by seed: mean change, seeds that improve, and $p$ of a paired $t$-test over five seeds (bold if $p<0.05$). Under each variant with deep inputs, the share of decisions that change when the W2 trajectory / W4 code are shuffled between customers.\relax }}{28}{}\protected@file@percent }
+\newlabel{tab:ablation}{{8}{28}}
+\@writefile{toc}{\contentsline {paragraph}{Without the generative model.}{28}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Workshop~5 ablation. Top: the weekly trajectory model trained on real customers only and with 50\,\% synthetic WGAN-GP customers added (mean over seeds 110--114; real tune split and March test cohort; lower MAE is better). Bottom: test return ($\times 10^{-3}$) of the retention agent with the deep-learning observation built from each model (variant 6 vs variant 8), paired by seed.\relax }}{29}{}\protected@file@percent }
+\newlabel{tab:w5}{{9}{29}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Failure analysis}{29}{}\protected@file@percent }
+\newlabel{sec:exp_failures}{{5.7}{29}}
+\@writefile{toc}{\contentsline {paragraph}{Customers the catalogue cannot reach.}{29}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Where the return comes from and where it is lost. Outcome of each test decision of the 20 policies of variants 6 and 7 trained and evaluated with the customer agent (10{,}000 decisions), and the same decisions split by customer group.\relax }}{30}{}\protected@file@percent }
+\newlabel{tab:failures}{{10}{30}}
+\@writefile{toc}{\contentsline {paragraph}{Offers without effect.}{30}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Customers who would not have churned.}{30}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The highest-risk customers.}{30}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Partners and inputs that differ from training.}{30}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Multi-Agent Analysis}{31}{}\protected@file@percent }
+\newlabel{sec:multiagent}{{6}{31}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Emergent properties}{31}{}\protected@file@percent }
+\newlabel{sec:ma_emergent}{{6.1}{31}}
+\@writefile{toc}{\contentsline {paragraph}{The customer sets the level of the return, the retention agent sets the choice of offer.}{31}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The retention agent learns to make offers that suit the customer.}{31}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Return and customer utility rise together.}{31}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{No exploitation.}{31}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Retention return against the customer's utility per episode on the test pools. Each learned point is one group (variant 6 or 7, algorithm, training partner), averaged over five seeds; grey points are the reference policies.\relax }}{32}{}\protected@file@percent }
+\newlabel{fig:pareto}{{9}{32}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Game-theoretic analysis}{32}{}\protected@file@percent }
+\newlabel{sec:ma_gametheory}{{6.2}{32}}
+\@writefile{toc}{\contentsline {paragraph}{The game.}{32}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The customer's best response.}{32}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The retention agent's best response.}{32}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces How close each customer is to a best response. All offers made by the 40 learned policies of variants 6 and 7 on the test pools, valued at the offer's utility for the customer. The oracle accepts favourable offers with probability 0.95 and the others with 0.05, the best a customer with the 5\,\% floor can do; ``best possible'' accepts exactly the favourable offers.\relax }}{33}{}\protected@file@percent }
+\newlabel{tab:regret}{{11}{33}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Empirical game between retention strategies (rows) and customer strategies (columns). Each cell gives the retention return ($\times 10^{-3}$) and the customer utility per episode; learned strategies are averaged over variants 6 and 7, both algorithms and five seeds. Underlined: the retention strategy's best response in each column, and the customer's best response in each row.\relax }}{33}{}\protected@file@percent }
+\newlabel{tab:metagame}{{12}{33}}
+\@writefile{toc}{\contentsline {paragraph}{Equilibrium.}{33}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pareto optimality.}{33}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why not zero-sum.}{34}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Scalability}{34}{}\protected@file@percent }
+\newlabel{sec:ma_scalability}{{6.3}{34}}
+\@writefile{toc}{\contentsline {paragraph}{More retention agents deciding together.}{34}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Several retention agents deciding together. $K = 1$: mean test return ($\times 10^{-3}$) of the five single agents; $K = 3$ and $K = 5$: one committee of the agents of the first three or all five seeds, which takes the majority action (ties go to the lowest seed).\relax }}{34}{}\protected@file@percent }
+\newlabel{tab:committee}{{13}{34}}
+\@writefile{toc}{\contentsline {paragraph}{Mixed populations of customers.}{34}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Computational cost.}{35}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Robustness}{35}{}\protected@file@percent }
+\newlabel{sec:ma_robustness}{{6.4}{35}}
+\@writefile{toc}{\contentsline {paragraph}{Adversarial and unseen customers.}{35}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Noise on the observation.}{35}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Distribution shift in the customers.}{35}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Robustness. Test return ($\times 10^{-3}$, mean of five seeds) of each policy group against customers it never trained with and with Gaussian noise on its observation (customer agent, noise in units of each input's standard deviation on the test pools). Oracle: accepts favourable offers with probability 0.95 and the others with 0.05; taker: accepts every offer with 0.95; contrarian: accepts unfavourable offers with 0.95 and favourable ones with 0.05; refuser: accepts every offer with 0.05.\relax }}{36}{}\protected@file@percent }
+\newlabel{tab:robustness}{{14}{36}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Test return of the learned policies (mean and range over the eight groups of variants 6 and 7) and of the reference policies, against each customer and with noise on the observation (customer agent).\relax }}{36}{}\protected@file@percent }
+\newlabel{fig:robustness}{{10}{36}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Generalisation}{36}{}\protected@file@percent }
+\newlabel{sec:ma_generalisation}{{6.5}{36}}
+\@writefile{toc}{\contentsline {paragraph}{To new partners.}{36}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{To synthetic customers.}{36}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{To a new domain.}{36}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Fairness and ethical considerations}{37}{}\protected@file@percent }
+\newlabel{sec:ma_fairness}{{6.6}{37}}
+\@writefile{toc}{\contentsline {paragraph}{Between the two agents.}{37}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Between groups of customers.}{37}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Influence on the customer.}{38}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The medical version.}{38}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Data.}{38}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Domain Integration}{38}{}\protected@file@percent }
+\newlabel{sec:domain}{{7}{38}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces The same system in the two domains. Every component of the KKBox system has an ICU counterpart with the same position in the game and, for the agents, the same network layout.\relax }}{39}{}\protected@file@percent }
+\newlabel{tab:domain_map}{{15}{39}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}The workshop models in the retention domain}{39}{}\protected@file@percent }
+\newlabel{sec:domain_kkbox}{{7.1}{39}}
+\@writefile{toc}{\contentsline {paragraph}{What the results mean for a campaign.}{39}{}\protected@file@percent }
+\citation{silva2012physionet}
+\citation{cvach2012}
+\citation{gottesman2019}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}The intensive care environment}{40}{}\protected@file@percent }
+\newlabel{sec:domain_icu}{{7.2}{40}}
+\@writefile{toc}{\contentsline {paragraph}{Data and state.}{40}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Alerts.}{40}{}\protected@file@percent }
+\citation{legall1984saps}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Actions of the ICU alert agent and their KKBox counterparts. Cost is paid whenever the alert is raised; benefit counts only for patients who die; the static clinician attends with the given probability, multiplied by 0.85 for every alert already raised in the stay.\relax }}{41}{}\protected@file@percent }
+\newlabel{tab:icu_actions}{{16}{41}}
+\@writefile{toc}{\contentsline {paragraph}{The clinician agent.}{41}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Transfer from KKBox}{41}{}\protected@file@percent }
+\newlabel{sec:domain_transfer}{{7.3}{41}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Clinician agent: expected utility per decision on the validation stays before any ICU training (zero-shot), after 1{,}000 episodes and at the best checkpoint, with and without the ``justified'' indicator (mean of five seeds); agreement with the justified rule on the test stays.\relax }}{41}{}\protected@file@percent }
+\newlabel{tab:icu_clinician}{{17}{41}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Learning curves in the ICU (validation, mean of five seeds) for the four initialisations. Left: clinician agent. Middle: clinician agent with the ``justified'' indicator set to zero. Right: alert agent trained against the selected clinician agent.\relax }}{42}{}\protected@file@percent }
+\newlabel{fig:icu_curves}{{11}{42}}
+\@writefile{toc}{\contentsline {paragraph}{The clinician agent transfers, through one input.}{42}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Alert agent on the 4{,}000 test stays (mean of five seeds): return, sensitivity (deaths that reached a physician review before death), false alarms (survivors escalated to a physician review) and share of alerts attended. Left: with the static clinician (the retention agent alone). Right: in the full system with the clinician agent.\relax }}{42}{}\protected@file@percent }
+\newlabel{tab:icu_alert}{{18}{42}}
+\@writefile{toc}{\contentsline {paragraph}{The alert agent does not transfer.}{42}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The clinician agent changes the value of the alert policies.}{43}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{No learned alert policy reaches the threshold.}{43}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}What the integration shows}{43}{}\protected@file@percent }
+\newlabel{sec:domain_lessons}{{7.4}{43}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusions and Future Work}{44}{}\protected@file@percent }
+\newlabel{sec:conclusions}{{8}{44}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Conclusions}{44}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The agents learn, and learning pays.}{44}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Deep models help as a compression, not as extra information.}{44}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The game is general-sum, and the agents find the cooperative outcome.}{44}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adaptation to the partner is weak because the partners agree.}{44}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Transfer across domains carries the input layout, not the knowledge.}{44}{}\protected@file@percent }
+\citation{bowling2002}
+\citation{hu2003}
+\bibcite{kkbox2017}{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Limitations}{45}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Future work}{45}{}\protected@file@percent }
+\bibcite{gupta2006clv}{2}
+\bibcite{neslin2006}{3}
+\bibcite{lemmens2006}{4}
+\bibcite{verbeke2012}{5}
+\bibcite{ascarza2018}{6}
+\bibcite{ascarza2018review}{7}
+\bibcite{pednault2002}{8}
+\bibcite{shani2005}{9}
+\bibcite{theocharous2015}{10}
+\bibcite{sutton2018}{11}
+\bibcite{watkins1992}{12}
+\bibcite{mnih2015}{13}
+\bibcite{schulman2017}{14}
+\bibcite{schulman2016gae}{15}
+\bibcite{shapley1953}{16}
+\bibcite{littman1994}{17}
+\bibcite{nash1951}{18}
+\bibcite{stackelberg1934}{19}
+\bibcite{conitzer2006}{20}
+\bibcite{tan1993}{21}
+\bibcite{claus1998}{22}
+\bibcite{bowling2002}{23}
+\bibcite{hu2003}{24}
+\bibcite{busoniu2008}{25}
+\bibcite{laurent2011}{26}
+\bibcite{matignon2012}{27}
+\bibcite{tampuu2017}{28}
+\bibcite{leibo2017}{29}
+\bibcite{lanctot2017}{30}
+\bibcite{hernandezleal2019}{31}
+\bibcite{chen2016xgboost}{32}
+\bibcite{hochreiter1997}{33}
+\bibcite{kingma2014vae}{34}
+\bibcite{higgins2017beta}{35}
+\bibcite{goodfellow2014gan}{36}
+\bibcite{gulrajani2017}{37}
+\bibcite{yoon2019}{38}
+\bibcite{silva2012physionet}{39}
+\bibcite{legall1984saps}{40}
+\bibcite{cvach2012}{41}
+\bibcite{komorowski2018}{42}
+\bibcite{gottesman2019}{43}
+\bibcite{pan2010transfer}{44}
+\bibcite{taylor2009transfer}{45}
+\gdef \@abspage@last{49}

@@ -1,0 +1,6 @@
+{
+  "best_overall": "M3_xgboost",
+  "best_sequence": "W2_GRU_T0_frozen_s0",
+  "clinical_score": "B1_SAPS-I",
+  "logistic": "M1_logistic"
+}

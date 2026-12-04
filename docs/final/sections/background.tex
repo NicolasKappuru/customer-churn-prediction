@@ -1,0 +1,72 @@
+% ─────────────────────────────────────────────
+\section{Background}
+\label{sec:background}
+% ─────────────────────────────────────────────
+
+\subsection{The KKBox domain}
+\label{sec:bg_domain}
+
+KKBox is a music streaming service in Taiwan. Its churn data were released for the WSDM 2018 Cup \cite{kkbox2017} and contain three tables: member records (city, age, registration channel and date), payment transactions (plan length, list price, amount paid, auto-renewal and cancellation flags, membership expiry) and daily listening logs (songs played by the fraction of the song heard, unique songs and seconds listened). A subscriber churns when they do not buy a new plan within 30 days of the current one expiring. Labels are given for customers whose membership expires in February and March 2017.
+
+Workshop~1 found that most subscribers renew automatically and almost never churn, which makes the full population extremely imbalanced (14.6 non-churners per churner). Customers who renew by hand behave differently: they are 11.2\,\% of users but account for 55.5\,\% of churners, and their churn rate is 31.8\,\% in February and 40.7\,\% in March. All later workshops, and this project, work with this manual-renewal segment. Its customers have to decide to pay at every expiry, so they are the ones a campaign can still influence.
+
+The data record what customers did, but not any retention campaign or how customers reacted to one. No table says that a customer received an offer, accepted it and then stayed. A retention policy can therefore not be learned from logged outcomes, and Workshop~3 built a simulator instead. Its campaigns act on the customer's listening: an accepted offer writes extra days of listening into the customer's logs, and a churn model trained on real outcomes scores the customer again. Every result about the retention agent depends on that model and on the assumed effect of the offers, and we return to this limitation in the domain section.
+
+\subsection{Churn models used as components}
+\label{sec:bg_models}
+
+The system reuses one model from each of the first five workshops.
+
+The judge is the Workshop~1 XGBoost classifier \cite{chen2016xgboost}. It computes 48 features from the customer's member, transaction and log records and returns the probability of churn. The environment calls it before and after each accepted offer.
+
+The trajectory model comes from Workshop~2. Long short-term memory networks \cite{hochreiter1997} read the customer's history as a sequence; for this project we use a weekly version that reads eight weeks and forecasts the following weeks' active days, seconds and songs. Workshop~2 found that these networks predict events such as whether a customer will listen on a given day much better than amounts, so we use the forecast mainly for its direction: whether listening is expected to rise or fall.
+
+The representation model comes from Workshop~4. A variational autoencoder \cite{kingma2014vae} with a weighted KL term \cite{higgins2017beta} maps the 48 judge features to a latent code. Workshop~4 found that churners and non-churners are not separated into clusters in that code, but a linear probe on it still reaches a ROC-AUC of about 0.77, so the code keeps most of the churn signal in far fewer numbers.
+
+The generative model comes from Workshop~5, which trained TimeGAN \cite{yoon2019} and a Wasserstein version with gradient penalty \cite{goodfellow2014gan, gulrajani2017} to generate synthetic 90-day customers. The Wasserstein model reproduces listening and activity well but not the renewal dynamics, and adding its customers to the real training data did not improve the Workshop~2 models.
+
+\subsection{Single-agent reinforcement learning}
+\label{sec:bg_rl}
+
+A Markov decision process is a tuple $(\mathcal{S}, \mathcal{A}, P, r, \gamma)$: in state $s \in \mathcal{S}$ the agent takes action $a \in \mathcal{A}$, the environment moves to $s' \sim P(\cdot \mid s, a)$ and returns reward $r(s, a)$, and $\gamma \in [0, 1)$ discounts future rewards \cite{sutton2018}. The agent looks for a policy $\pi(a \mid s)$ that maximises the expected return $\E_\pi\left[\sum_t \gamma^t r(s_t, a_t)\right]$. The action-value function $Q^\pi(s, a)$ is the expected return after taking $a$ in $s$ and following $\pi$ afterwards.
+
+Both of our agents decide once per episode. The retention agent sees one customer and chooses one action, and the customer agent sees one offer and accepts or rejects it, so the return is the immediate reward. The problem is then a contextual bandit: there is no planning over time, and the difficulty is to generalise across customers.
+
+We use the two algorithms of Workshop~3. Q-learning \cite{watkins1992} updates $Q(s, a)$ towards $r + \gamma \max_{a'} Q(s', a')$. The deep Q-network (DQN) \cite{mnih2015} fits $Q$ with a neural network and stabilises training with an experience replay buffer and a target network that is updated slowly. It acts greedily on $Q$ and explores with an $\varepsilon$-greedy schedule. Proximal policy optimisation (PPO) \cite{schulman2017} learns the policy directly. It estimates advantages with generalised advantage estimation \cite{schulman2016gae} and maximises the clipped objective
+\begin{equation}
+L^{\text{CLIP}}(\theta) = \E_t\left[\min\left(\rho_t(\theta)\,\hat{A}_t,\ \operatorname{clip}\left(\rho_t(\theta), 1-\epsilon, 1+\epsilon\right)\hat{A}_t\right)\right],
+\qquad \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_\text{old}}(a_t \mid s_t)},
+\end{equation}
+which keeps each update close to the policy that collected the data. Our customer agent is a PPO agent with two actions; the retention agent is trained with both algorithms so that the results do not depend on one of them.
+
+\subsection{Multi-agent reinforcement learning}
+\label{sec:bg_marl}
+
+\paragraph{Markov games.} With $n$ agents the model becomes a Markov game \cite{shapley1953, littman1994}, a tuple
+\[
+(\mathcal{S}, \mathcal{A}_1, \dots, \mathcal{A}_n, P, r_1, \dots, r_n, \gamma)
+\]
+in which the transition and each agent's reward depend on the joint action $(a_1, \dots, a_n)$. Each agent $i$ has its own policy $\pi_i$ and maximises its own expected return $J_i(\pi_1, \dots, \pi_n)$. The game is zero-sum when the rewards of two agents always add up to zero, cooperative when all agents share one reward, and general-sum otherwise. Retention is general-sum: an offer that suits the customer and lowers its churn probability is good for both agents, and an offer the customer rejects gives neither of them anything.
+
+Our game is also sequential within an episode. The retention agent moves first by choosing an offer, and the customer agent then sees that offer and replies. The customer's reward depends only on the offer it receives and on whether the offer suits it. The retention agent's reward depends on whether the customer accepts, because only an accepted offer changes the customer's logs and therefore the churn probability.
+
+\paragraph{Solution concepts.} A joint policy $(\pi_1^*, \dots, \pi_n^*)$ is a Nash equilibrium \cite{nash1951} if no agent can raise its own return by changing its policy alone:
+\begin{equation}
+J_i(\pi_i^*, \pi_{-i}^*) \ \ge\ J_i(\pi_i, \pi_{-i}^*) \qquad \text{for every agent } i \text{ and every policy } \pi_i,
+\end{equation}
+where $\pi_{-i}$ denotes the policies of all agents except $i$. The policy $\pi_i^*$ is then a best response to $\pi_{-i}^*$. A joint policy is Pareto optimal if no other joint policy makes one agent better off without making another worse off, and a change from one joint policy to another is a Pareto improvement if no agent loses and at least one gains. In a zero-sum game every outcome is Pareto optimal, because one agent can only gain what the other loses. In a general-sum game the agents can move to outcomes that are better for both, which is what we look for in the cross-play experiments.
+
+In a leader-follower (Stackelberg) game \cite{stackelberg1934, conitzer2006} one agent commits to a policy first and the other responds optimally to it. Our training order has this form: the customer agent's policy is fixed first, and the retention agent learns its best response. We do not claim that the result is a Nash equilibrium. The customer agent was trained on offers drawn at random, half favourable and half unfavourable, and was never re-trained against the learned retention policy, so it may not be a best response in return.
+
+\paragraph{Non-stationarity.} When several agents learn at the same time, each one treats the others as part of the environment, and that environment changes whenever the others update their policies. The Markov property that single-agent methods rely on no longer holds from any one agent's point of view \cite{laurent2011, hernandezleal2019}, and independent learners can oscillate or settle on poor joint policies even in simple cooperative games \cite{claus1998, matignon2012}. Methods that make simultaneous learning converge need extra machinery, such as variable learning rates \cite{bowling2002} or equilibrium computations inside the update \cite{hu2003}. Freezing one agent while the other learns removes the problem for the learning agent, because its environment is stationary again. This is the reason for our sequential schedule. The price is that the customer agent does not adapt back to the retention agent, so the system shows one round of adaptation rather than a long arms race.
+
+\paragraph{Evaluating adaptation.} Lanctot et al.\ \cite{lanctot2017} measured how much independently trained agents depend on their training partners by pairing agents from different runs. Their joint-policy correlation matrix compares the return of each policy with its own partner and with the partners of other runs; a large drop off the diagonal means the policies overfit to each other. We use the same design with the customer type in place of the training run. Each retention policy is evaluated against the customer agent and against a static customer with fixed acceptance probabilities, so a policy that adapted to its partner should do best on the diagonal of the matrix.
+
+\subsection{The medical domain}
+\label{sec:bg_medical}
+
+Workshop~6 predicted in-hospital mortality for the first 48 hours of an ICU stay on the PhysioNet/Computing in Cardiology Challenge 2012 data \cite{silva2012physionet}, which hold irregularly sampled vital signs and laboratory values for 12{,}000 adult stays in three sets of 4{,}000. It compared tabular and sequence models and autoencoder representations with the SAPS-I severity score \cite{legall1984saps}, the reference that clinicians already use.
+
+The project brief suggests patient retention as the medical version of the retention game. The PhysioNet data contain no information about patients changing provider, so we keep the structure of the game and change its content. An alert agent decides every six hours whether to raise one of five escalating alerts, from a chart flag to the rapid response team, and a clinician agent decides whether to attend each alert. The alert agent plays the role of the retention agent and the clinician the role of the customer. Every alert has a cost because alarm fatigue makes clinicians ignore frequent alarms \cite{cvach2012}, and the benefit of an alert comes from the patient's recorded outcome, so the simulation does not assume that an action changes what happened to the patient. This avoids the main pitfall of reinforcement learning on observational health data \cite{gottesman2019}: estimating the effect of treatments that were never given.
+
+The question we ask in the ICU is one of transfer learning \cite{pan2010transfer, taylor2009transfer}: whether the KKBox agents, whose networks we map layer by layer onto their ICU counterparts, start from a better point or learn faster than agents trained from scratch.

@@ -1,0 +1,90 @@
+{
+  "policy": "dqn",
+  "customer": "static",
+  "raw_mode": "raw",
+  "deep": [
+    "trajectory",
+    "latent"
+  ],
+  "run_tag": "_trajectory_latent_s114",
+  "n_observation": 62,
+  "checkpoint": "/home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/checkpoints/retention_agent_dqn_trajectory_latent_s114_static.pt",
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.00996412895619869,
+  "mean_episode_return_pool_std": 0.002697755192246818,
+  "mean_churn_probability_reduction": 0.010548446953296662,
+  "mean_churn_probability_reduction_pool_std": 0.002864386440860082,
+  "success_rate": 0.274,
+  "success_rate_pool_std": 0.04270831300812524,
+  "acceptance_rate": 0.40680276448697505,
+  "acceptance_rate_pool_std": 0.059847182941310334,
+  "mean_d_exp_active_days": 0.0940038,
+  "mean_d_exp_active_days_pool_std": 0.01915177125385534,
+  "mean_d_exp_log_secs": 0.0926312,
+  "mean_d_exp_log_secs_pool_std": 0.02824561511739477,
+  "intervention_rate": 0.976,
+  "action_share": {
+    "Send content re-engagement": 0.426,
+    "Trend recovery push": 0.322,
+    "Completion booster": 0.16,
+    "Reactivate dormant listener": 0.066,
+    "Do nothing": 0.024,
+    "Listening intensifier": 0.002
+  },
+  "action_share_by_shape": {
+    "dormant": {
+      "Reactivate dormant listener": 0.5263,
+      "Do nothing": 0.3684,
+      "Send content re-engagement": 0.0526,
+      "Listening intensifier": 0.0526
+    },
+    "falling": {
+      "Send content re-engagement": 0.4583,
+      "Trend recovery push": 0.3958,
+      "Completion booster": 0.125,
+      "Do nothing": 0.0208
+    },
+    "rising": {
+      "Trend recovery push": 0.3524,
+      "Reactivate dormant listener": 0.219,
+      "Send content re-engagement": 0.219,
+      "Completion booster": 0.181,
+      "Do nothing": 0.0286
+    },
+    "stable": {
+      "Send content re-engagement": 0.5179,
+      "Trend recovery push": 0.3071,
+      "Completion booster": 0.175
+    }
+  },
+  "action_share_by_segment": {
+    "0": {
+      "Trend recovery push": 0.4651,
+      "Send content re-engagement": 0.3605,
+      "Completion booster": 0.157,
+      "Reactivate dormant listener": 0.0174
+    },
+    "1": {
+      "Send content re-engagement": 0.5301,
+      "Completion booster": 0.2108,
+      "Trend recovery push": 0.1386,
+      "Reactivate dormant listener": 0.1145,
+      "Do nothing": 0.006
+    },
+    "2": {
+      "Send content re-engagement": 0.3889,
+      "Trend recovery push": 0.358,
+      "Completion booster": 0.1111,
+      "Do nothing": 0.0679,
+      "Reactivate dormant listener": 0.0679,
+      "Listening intensifier": 0.0062
+    }
+  },
+  "perm_trajectory_decisions_changed": 0.0,
+  "perm_trajectory_return": 0.00996412895619869,
+  "perm_trajectory_churn_reduction": 0.010548446953296662,
+  "perm_latent_decisions_changed": 0.0,
+  "perm_latent_return": 0.00996412895619869,
+  "perm_latent_churn_reduction": 0.010548446953296662
+}

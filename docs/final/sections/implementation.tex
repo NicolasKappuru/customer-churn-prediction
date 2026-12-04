@@ -1,0 +1,93 @@
+% ─────────────────────────────────────────────
+\section{Implementation}
+\label{sec:implementation}
+% ─────────────────────────────────────────────
+
+This section describes how the system of Section~\ref{sec:design} is built: how the code is organised, how one experiment runs from training to evaluation, the hyper-parameters of every learned component, and what we did so that every number in the report can be reproduced.
+
+\subsection{Code organisation}
+\label{sec:impl_code}
+
+All the code of the project lives in \texttt{workshops/wfinal}. The workshops that came before it (\texttt{w1}, \texttt{w2}, \texttt{w4}, \texttt{w5} and \texttt{w6}) are only read: the judge, the scalers and the deep-learning checkpoints are loaded from their folders and never retrained here. The project brief asks for a fixed layout (\texttt{src/agents}, \texttt{src/environment}, \texttt{src/train.py}, \texttt{src/evaluate.py}). The repository keeps the code in \texttt{workshops/wfinal}, because every path to a checkpoint and every import of the earlier workshops depends on that location, and adds a thin \texttt{src/} layer with those four entry points. Table~\ref{tab:code_map} lists where each part is.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Where each part of the system is in the repository. Paths are relative to \texttt{workshops/wfinal} unless they start with \texttt{src/}, which is at the repository root and re-exports or calls the code on the right.}
+\label{tab:code_map}
+\begin{tabularx}{\textwidth}{P{3.6cm}P{4.4cm}Y}
+\toprule
+Brief & Repository & Contents \\
+\midrule
+\texttt{src/environment/} & \texttt{environment/} & \texttt{KKBoxRetentionEnv} (Gymnasium game of Section~\ref{sec:design_env}), \texttt{CustomerEnv} (customer training), acceptance policies, action manager, judge and preprocessor, customer selector \\
+\texttt{src/agents/} & \texttt{agent/} & \texttt{RetentionDQNAgent}, \texttt{RetentionPPOAgent}, \texttt{CustomerPPOAgent} \\
+\texttt{src/train.py} & \texttt{train/}, \texttt{experiments/} & One training script per agent, the stopping rule (\texttt{train/stopping.py}) and the resumable runners of the ablation, cross-play, robustness and co-evolution experiments \\
+\texttt{src/evaluate.py} & \texttt{evaluations/}, \texttt{reports/} & Evaluation on the held-out test pools (\texttt{evaluations/ablation\_evaluate.py}) and the scripts that turn results into the tables and figures of this report \\
+-- & \texttt{baselines/} & Heuristic, random and oracle policies of both agents (W1 baselines) \\
+-- & \texttt{deep\_models/} & Weekly LSTM (W2, with the W5 augmentation) and customer VAE (W4) \\
+-- & \texttt{medical/} & ICU environment, clinician agent and the transfer experiments (W6) \\
+-- & \texttt{checkpoints/}, \texttt{runs/} & Trained networks with their training metadata, and learning curves \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The environment is written so that its parts can be swapped without touching the agents. The observation variant is chosen by two environment variables, \texttt{WFINAL\_RAW} (\texttt{raw}, \texttt{norm} or \texttt{none}) and \texttt{WFINAL\_DEEP} (a list of \texttt{trajectory} and \texttt{latent}), which also fix the size of the input layer of both retention networks. A third variable, \texttt{WFINAL\_TAG\_SUFFIX}, adds the seed and the experiment to the name of every checkpoint and log, so runs of different variants and seeds never overwrite each other. The acceptance policy is passed to the environment as \texttt{customer\_mode} (\texttt{static} or \texttt{agent}) together with the path of a customer checkpoint, and the environment calls it through one method; this is what lets the same retention policy be evaluated against any customer.
+
+\subsection{One experiment from start to end}
+\label{sec:impl_pipeline}
+
+Every result of Sections~\ref{sec:experiments} and \ref{sec:multiagent} is produced by the same sequence of steps:
+
+\begin{enumerate}
+\item \textbf{Perception.} The weekly LSTM and the VAE are trained once, each by running its package in \texttt{deep\_models} with \texttt{python -m}. When the environment builds its pool, it computes the trajectory and the latent code of every customer once and caches them, so the deep models add no cost per episode.
+\item \textbf{Customer agent.} \texttt{train/customer\_train\_ppo.py} fits the feature normaliser on the pool, trains the customer agent for 50,000 episodes, validates it every 1,000 episodes and keeps the best checkpoint.
+\item \textbf{Retention agent.} \texttt{train/retention\_train\_dqn.py} (or \texttt{\_ppo.py}) trains the three configurations of one algorithm against one partner, one after the other, each until the stopping rule fires, and keeps the checkpoint with the best validation return across them. The training summary (episodes, stop reason, best episode) is saved next to the checkpoint as a JSON file.
+\item \textbf{Evaluation.} \texttt{evaluations/ablation\_evaluate.py} runs a checkpoint greedily on the five test pools against the chosen customer, writes one row per episode (action, acceptance, churn probability before and after, reward, customer utility, trajectory shape, segment) and a JSON summary, and runs the permutation test of each deep block.
+\item \textbf{Report.} The scripts in \texttt{reports/} read the JSON and CSV files and write the \LaTeX{} tables and the figures of this document, so no number is copied by hand.
+\end{enumerate}
+
+The runners in \texttt{experiments/} repeat steps 3 and 4 over a grid of variants, algorithms, partners and seeds. A run whose result file already exists is skipped, so a runner can be stopped and relaunched at any time, and every run writes its own log. The ablation runner, for example, trained and evaluated 124 runs in 3.7 hours on a single machine without a GPU, and the twenty runs of variant 7 took another 0.8 hours.
+
+\subsection{Hyper-parameters}
+\label{sec:impl_hparams}
+
+Table~\ref{tab:hparams} lists the hyper-parameters of every component trained in this project. The discount factor of the retention and customer agents has no effect, because every episode ends after one decision (Section~\ref{sec:design_env}); it is listed because it is stored in the checkpoints. The weekly LSTM was tuned with Optuna on the Workshop 2 tuning split, and the VAE was chosen from a sweep over the weight of the KL term and the size of the code by the stability and silhouette of its segments.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Hyper-parameters of the learned components. Values in braces are the three configurations trained for every run of the retention agent; the best one on validation is kept.}
+\label{tab:hparams}
+\begin{tabularx}{\textwidth}{P{3.2cm}Y}
+\toprule
+Component & Hyper-parameters \\
+\midrule
+Retention DQN & 2 hidden layers of 128 (ReLU); Double DQN target, Huber loss; replay buffer 50,000; mini-batch 64; target network copied every 100 updates; gradient norm clipped at 10; $\varepsilon$ from 1 to 0.05; \{learning rate, $\varepsilon$ decay per episode, weight decay\} $\in$ \{($10^{-3}$, 0.999, 0), ($5\times10^{-4}$, 0.995, $10^{-5}$), ($10^{-4}$, 0.990, $10^{-4}$)\}; $\gamma = 0.95$ \\
+\addlinespace
+Retention PPO & shared trunk of 2 layers of 128, policy head (6) and value head (1); rollouts of 16 episodes, 4 epochs, mini-batches of 4; clip 0.2; GAE $\lambda = 0.95$; learning rate $3\times10^{-4}$; value coefficient 0.5; gradient norm clipped at 0.5; entropy coefficient $\in$ \{0.05, 0.02, 0.01\}; $\gamma = 0.95$ \\
+\addlinespace
+Customer PPO & customer branch $48 \to 64 \to 32$, offer branch $10 \to 16$, shared layer 32; $\pi(\text{accept}) \in [0.05, 0.95]$; rollouts of 32 episodes, 4 epochs, mini-batches of 4; clip 0.2; GAE $\lambda = 0.95$; learning rate $3\times10^{-4}$; entropy 0.01; value coefficient 0.5; gradient norm clipped at 0.5; reward noise s.d.\ 0.1; rejection shaping $-0.10$ / $+0.01$; 50,000 episodes \\
+\addlinespace
+Stopping rule & validation every 250 episodes on 100 fixed episodes; no stop before 1,000 episodes (DQN: before $\varepsilon$ reaches its minimum); converged after 6 validations without a gain of 0.5 standard errors; diverged after 3 validations more than 3 standard errors below the best, or a non-finite loss; cap 10,000 episodes \\
+\addlinespace
+Weekly LSTM (W2) & input 8 weeks, targets the next 4 weeks (active days, log seconds, log songs); 3 LSTM layers of 64, batch normalisation and a linear head; learning rate $5.96\times10^{-4}$, weight decay $1.45\times10^{-5}$ (best of 10 Optuna trials); batch 512; at most 40 epochs, early stopping with patience 5 \\
+\addlinespace
+Customer VAE (W4) & encoder $64 \to 32 \to z$ with $z = 8$; $\beta = 2$, with the KL weight annealed over the first 10 epochs; learning rate $10^{-3}$; batch 512; at most 50 epochs, patience 5; chosen from $\beta \in \{0.5, 1, 2, 4\}$, $z \in \{8, 16\}$ over seeds 110--112 \\
+\addlinespace
+WGAN-GP (W5) & the Workshop 5 generator with a temporal-convolution critic, used unchanged; synthetic users added at 50\,\% of the real training size and at the real churn rate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reproducibility}
+\label{sec:impl_repro}
+
+\paragraph{Seeds.} Every retention run has a seed (110 to 114 in all experiments). The seed fixes Python, NumPy and PyTorch, and configuration $c$ of a run uses the seed plus $10{,}000\,c$, so the three configurations do not share their random draws. The validation episodes always use the same seed, so two validations of a run see the same customers and the same acceptance draws, and the difference between them comes only from the policy.
+
+\paragraph{Paired evaluation.} The five test pools are drawn once and saved to disk; customers of the training and validation pool are removed by a fingerprint of their member and transaction records. Every policy is evaluated with the same evaluation seed (2025), which fixes the order of the customers and the random acceptance draws, so two policies on the same pool face the same customers with the same luck. This is what allows the paired tests of Section~\ref{sec:experiments} with only five seeds.
+
+\paragraph{Artefacts.} Every checkpoint is saved with its configuration, its normaliser and its training metadata, and every training run writes its learning curve to \texttt{runs/csv}. The results of all experiments are kept as JSON summaries and per-episode CSV files under \texttt{evaluations/results}, and the report tables are regenerated from them by \texttt{reports/report\_tables.py}. The package versions are pinned in \texttt{requirements.txt}.
+
+\paragraph{Data.} The KKBox data cannot be redistributed publicly, so the public repository holds neither the raw tables nor the customer pools. The README explains how to download the tables from the competition page \cite{kkbox2017} and convert them to Parquet with the Workshop 1 converter. The training pool and the five test pools are random samples of manual-renewal customers, drawn once and cached on disk; the training pool was drawn without a fixed seed. Rebuilding the pools from the raw data therefore draws other customers and reproduces our numbers only up to sampling noise. To reproduce them exactly, the cached pools of this report are delivered together with the code and the checkpoints, and the README says where to put them. The PhysioNet 2012 data \cite{silva2012physionet} are public and are downloaded the same way; the cache of ICU states that the agents of Section~\ref{sec:domain} read is included in the repository.
+
+\paragraph{Errors we found and fixed.} Two bugs of a first version would have invalidated the cross-play results (Section~\ref{sec:design_customer}): the customer agent's update used unstandardised features while it acted on standardised ones, and the game did not pass the customer's records to the acceptance policy. Both were found by checking the customer agent's acceptance against its own validation inside the retention game, and every result in this report comes from agents trained after the fix. We mention them because this kind of mismatch between training and use is easy to miss in a system with several interacting models.

@@ -1,0 +1,3 @@
+customer,offers,favourable_pct,p_accept_fav,p_accept_unfav,welfare,welfare_oracle_floor,welfare_best,share_of_oracle_pct
+agent,15166,63.7808,0.9413,0.079,0.2172,0.2199,0.2334,98.7649
+static,15166,63.7808,0.7015,0.0592,0.1643,0.2199,0.2334,74.7311

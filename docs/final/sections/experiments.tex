@@ -1,0 +1,132 @@
+% ─────────────────────────────────────────────
+\section{Experimental Results and Analysis}
+\label{sec:experiments}
+% ─────────────────────────────────────────────
+
+All numbers in this section come from the protocol of Section~\ref{sec:design_training}. The retention agent was trained with seven observation variants, two algorithms, two customer partners and five seeds, which gives 140 checkpoints, and every checkpoint was evaluated on the same five test pools of 100 customers with the same random draws. A test return is the mean reward per episode over the 500 test episodes, and we report it in units of $10^{-3}$ because one episode moves the churn probability by a few hundredths at most. When we compare two policies we pair them by seed and give the number of seeds in which one beats the other and the $p$-value of a paired $t$-test. Five seeds are few: a sign test cannot go below $p = 0.0625$ with five pairs, so a small $t$-test $p$ mostly says that the difference was consistent across seeds.
+
+The scripts that produce the figures and tables are in the folder \texttt{reports} of \texttt{workshops/wfinal} (\texttt{report\_learning.py}, \texttt{report\_multiagent.py} and \texttt{report\_tables.py}).
+
+\subsection{Learning curves}
+\label{sec:exp_learning}
+
+\paragraph{Retention agent.} Figure~\ref{fig:learning_retention} shows the validation return of the retention agent with the deep-learning observation (variant 6) for the three configurations of each algorithm, averaged over five seeds, and the best configuration of variant 7 for comparison. The curves are almost flat. In the median run the first validation, after 250 episodes, already reaches 73\,\% of the best validation value of the run, and that best value is itself pushed up by noise, since it is the maximum of eight to twenty noisy measurements. The rest of the training moves the return up and down by about as much as the spread between seeds. Table~\ref{tab:convergence} confirms this for all 1{,}680 configuration runs. Every run stopped because it converged under the rule of Section~\ref{sec:design_training}; none diverged and none reached the cap of 10{,}000 episodes. The median run lasted 2{,}000 to 3{,}000 episodes and found its best checkpoint at episode 1{,}500, and about a third of the runs found it in the first 1{,}000 episodes.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_learning_retention.pdf}
+\caption{Validation return of the retention agent during training (variant 6, mean over five seeds, band = $\pm$ one standard deviation), for the three configurations of each algorithm. The dashed line is the best configuration of variant 7. Each validation uses the same 100 episodes of the validation customers.}
+\label{fig:learning_retention}
+\end{figure}
+
+\input{tables/tab_convergence}
+
+Fast convergence is what one should expect from this problem. Each episode is a single decision, so the agent faces a contextual bandit (Section~\ref{sec:bg_rl}): there is no credit to assign over time, and on average only 2.7 of the six actions are valid for a customer, so the policy has few choices to learn. What makes the problem hard is the noise of the reward. An offer is accepted or not at random, and an accepted offer changes the churn probability by an amount that varies from customer to customer, so the validation return of a fixed policy on 100 episodes has a standard error of about $3.5 \times 10^{-3}$, a quarter of its mean. The fluctuations in Figure~\ref{fig:learning_retention} are of that size. The stopping rule was designed for this: it requires an improvement of half a standard error before it counts one, and it keeps the best checkpoint, so a run that peaks by chance early is not penalised later.
+
+DQN and PPO behave differently against the two partners. Against the customer agent PPO reaches higher validation returns (between 13 and 20, as the 10th and 90th percentiles of all its validations in variant 6, against 12 and 17 for DQN), and its runs are shorter, with a median of 2{,}000 episodes. Against the static customer the PPO curves are the noisiest of the four panels, because the static customer accepts fewer offers (Section~\ref{sec:exp_dynamics}), so fewer episodes carry a non-zero reward.
+
+\paragraph{Customer agent.} Figure~\ref{fig:learning_customer} shows the customer agent's training. Its validation return rises from 0.117 to about 0.14 in the first 4{,}000 episodes and then fluctuates between 0.12 and 0.15; the best value, 0.153, comes at episode 20{,}000, and that checkpoint is the one used in the game. The right panel shows what the agent learned about each offer. It accepts the trend-recovery push, the completion booster and the listening intensifier in 85 to 100\,\% of the validation episodes, because these offers are favourable for most customers who can receive them. It accepts content re-engagement in only 20 to 25\,\%; this offer is favourable for only about 30\,\% of the customers who can receive it. The reactivation offer jumps between 0 and 100\,\% from one validation to the next. It is valid for only 7\,\% of the customers, so the agent sees it rarely, and the 200 validation episodes contain only a handful of reactivation offers.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_learning_customer.pdf}
+\caption{Training of the customer agent (50{,}000 episodes, validation every 1{,}000 episodes on 200 episodes). Left: validation return. Right: share of offers accepted in validation, by offer.}
+\label{fig:learning_customer}
+\end{figure}
+
+\subsection{Strategy evolution}
+\label{sec:exp_strategy}
+
+Figure~\ref{fig:strategy_evolution} shows how the retention agent splits its validation decisions between the six actions during training. The split is already in place at the first validation. At episode 250, every combination of algorithm and partner sends content re-engagement to 35 to 39\,\% of the validation customers and does nothing for 22 to 31\,\%, and by the best checkpoint these shares have changed by a few points.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_strategy_evolution.pdf}
+\caption{Share of validation decisions given to each action during training (variant 6, mean over five seeds and three configurations; a point is shown while at least six of the 15 runs are still training).}
+\label{fig:strategy_evolution}
+\end{figure}
+
+DQN keeps its initial mix: at its best checkpoint it still sends content re-engagement to 35 to 36\,\% of the customers and does nothing for 26 to 27\,\%, against either partner. PPO moves part of its decisions from content re-engagement to the trend-recovery push and the completion booster. Against the customer agent its content share falls from 37\,\% to 32\,\% and its trend share rises from 28\,\% to 35\,\%; against the static customer the trend share rises from 32\,\% to 40\,\%. PPO also does nothing less often than DQN (18 to 19\,\% against 26 to 27\,\%). The trend-recovery push has the highest acceptance of all offers for both customers (Table~\ref{tab:actions}), so PPO's drift goes in the direction of the offers that pay. DQN is greedy with respect to its value estimates and has no entropy term, and its early estimates already rank the offers in this order for most customers, so it has little reason to move.
+
+These strategies are combinations of several actions. In the test pools the most used action covers about half of the decisions of a policy on average (89\,\% at most, for one seed), and a policy uses three to four actions in at least 5\,\% of its decisions. The action mask explains part of the mix: reactivation and the listening intensifier are valid for only 7\,\% and 8\,\% of the customers, so they can never account for many decisions.
+
+\subsection{Inter-agent dynamics}
+\label{sec:exp_dynamics}
+
+\paragraph{How the customer agent responds to offers.} The customer agent accepts more offers than the static customer, and the difference depends on the offer (Table~\ref{tab:actions}). Facing the offers that the learned retention policies make, it accepts the trend-recovery push in 94\,\% of cases (static: 78\,\%), the completion booster in 94\,\% (59\,\%), the listening intensifier in 97\,\% (64\,\%) and content re-engagement in 24\,\% (12\,\%). Its acceptance follows whether the offer suits the customer. On the test pools it accepts 95\,\% of the favourable trend-recovery, reactivation and completion offers and 5\,\% of the unfavourable trend-recovery and reactivation offers, which are the two limits set by its probability floor. The static customer's probabilities also rise for favourable offers, but only to between 0.50 and 0.78.
+
+\input{tables/tab_actions}
+
+\paragraph{How the retention agent responds to the customer.} A higher acceptance rate changes what an offer is worth. Every policy earns more against the customer agent than against the static customer, by 30 to 36\,\% for the policies of variants 6 and 7 (Table~\ref{tab:crossplay}), and the gap holds for the reference policies too: the heuristic earns $14.0$ against the agent and $7.9$ against the static customer.
+
+\paragraph{Cross-play.} If the retention agent had adapted to the customer agent specifically, a policy trained against the agent would do better against it than a policy trained against the static customer. Table~\ref{tab:crossplay} tests this for variants 6 and 7. The opposite holds in all four comparisons, by 0.4 to 4.6\,\%, and none of the differences is significant ($p \ge 0.31$). In the other direction, the policies trained against the agent lose at most 5\,\% against the static customer compared with those trained against it. The customer's utility is the same under both kinds of policy, and the share of accepted offers that are unfavourable to the customer stays between 2.3 and 4.6\,\% for every policy and both customers. Neither training leads the retention agent to push offers that the customer agent should reject.
+
+\input{tables/tab_crossplay}
+
+The reason is that the two customers rank the offers in the same order. Both accept favourable offers more often than unfavourable ones and both accept the trend-recovery push most often, so the best response to one is close to the best response to the other. The customer agent raises the value of every offer by a similar factor, which changes the level of the return but not the choice of offer. We return to this in Section~\ref{sec:ma_gametheory}.
+
+\subsection{Emergent behaviours}
+\label{sec:exp_emergent}
+
+No rule in the system tells the retention agent which offer to make or how many customers to contact. The following behaviours come out of training.
+
+\paragraph{Content re-engagement as a cheap lottery ticket.} Content re-engagement is the most used action (33\,\% of the decisions), although it is accepted least (24\,\% by the customer agent, 12\,\% by the static customer) and earns the lowest reward per decision of all offers ($6.4 \times 10^{-3}$ and $4.0 \times 10^{-3}$). It is chosen because it is almost always valid (for 98\,\% of the customers) and because its cost is charged only when the offer is accepted (Equation~\ref{eq:r_ret}). A rejected offer costs nothing, so for many customers the agent loses nothing by trying. For 42\,\% of the test customers content re-engagement is the only valid offer, and there the agents send it to 55 to 58\,\% of the customers and do nothing for the rest. The expected reward of the offer for these customers is close to zero ($0.6 \times 10^{-3}$): content re-engagement is favourable only for active customers whose listening is declining, the customers left with this single option mostly do not qualify, and the customer agent accepts only 3.6\,\% of the content offers they receive. The agents are therefore close to indifferent between the two choices and split between them. This is a consequence of the reward design: a campaign that cost money to send would make the agent more selective.
+
+\paragraph{Offers that change nothing.} About a fifth of the accepted offers leave the churn probability exactly where it was (18 to 25\,\% for content re-engagement, trend recovery and the completion booster; Table~\ref{tab:actions}). An action writes listening into the customer's logs only on days without listening (Section~\ref{sec:design_actions}), so for a customer who already listens every day an accepted offer has nothing to add. The agents do not learn to avoid these customers. The observation contains the customer's recent activity, but whether an offer changes the logs depends on which days in the action's window are empty, and that is not in the observation.
+
+\paragraph{Strategies by trajectory shape.} The agents treat customers differently according to the shape of their forecast listening (Section~\ref{sec:design_retention}), although the shape is never part of the reward. They contact 85\,\% of the customers whose listening is forecast to rise and 60\,\% of the dormant customers, and the return per customer is highest for these two groups ($34 \times 10^{-3}$ and $30 \times 10^{-3}$ against the customer agent) and lowest for customers whose listening is falling ($8 \times 10^{-3}$).
+
+\paragraph{A shortcut in the customer agent.} The customer agent did not learn every acceptance rule equally well. It rejects unfavourable trend-recovery and reactivation offers (5\,\%), but it accepts unfavourable completion boosters in 82\,\% of cases and unfavourable listening intensifiers in 91\,\%. These two offers are favourable for 88\,\% of the customers who can receive them, so during the agent's training the identity of the offer predicted acceptance almost as well as the favourability flag, and the agent relied on the identity. The retention agents do not exploit this. The completion booster gets 9 to 10\,\% of their decisions with either training partner, and the share of unfavourable accepted offers does not differ between the two trainings (Table~\ref{tab:crossplay}).
+
+\subsection{Comparison with the baselines}
+\label{sec:exp_baselines}
+
+Table~\ref{tab:baselines} compares every learned policy with the two reference policies of Workshop~3: the heuristic, which always sends the cheapest valid offer, and a policy that picks a valid action at random. Table~\ref{tab:success} adds the success rate (the share of episodes in which the churn probability falls), the acceptance rate and the intervention rate.
+
+\input{tables/tab_baselines}
+
+Against the static customer, every learned policy beats the heuristic: by 25 to 64\,\% in return, in 4 or 5 of the 5 seeds, and its success rate is 23 to 29\,\% against 20\,\% for the heuristic and 15\,\% for random choice. The best policies (PPO with variants 6 and 7, DQN with variant 7) earn 60 to 64\,\% more than the heuristic.
+
+Against the customer agent the heuristic is a much stronger opponent. It earns $14.0 \times 10^{-3}$, and the learned policies range from 8\,\% below it to 24\,\% above it. Twelve of the fourteen combinations of variant and algorithm beat it on average. The two exceptions are DQN with raw features (variants 1 and 5), which beat it in only two of five seeds. The best policy, PPO with variant 6, earns 24\,\% more and beats it in all five seeds. The heuristic does well here because the customer agent accepts the cheap offers it sends: it intervenes for 98\,\% of the customers and the agent accepts 44\,\% of these offers, against 26\,\% for the static customer. The learned policies gain over it by choosing the trend-recovery push, which is more expensive but accepted more often, and by doing nothing for customers where only an unpromising content offer is valid.
+
+\input{tables/tab_success}
+
+\subsection{Ablation study}
+\label{sec:exp_ablation}
+
+We remove the system's learned components one at a time.
+
+\paragraph{Without reinforcement learning.} Replacing the best learned policy by the heuristic costs 37 to 39\,\% of the return against the static customer and 19\,\% against the customer agent (Table~\ref{tab:baselines}). Replacing it by random valid actions costs 40 to 47\,\%. Doing nothing returns zero.
+
+\paragraph{Without the customer agent.} Replacing the customer agent by the static customer is the cross-play experiment of Section~\ref{sec:exp_dynamics}. It changes the level of the return by about a third but not the policy the retention agent learns.
+
+\paragraph{Without deep learning.} Table~\ref{tab:ablation} compares each observation variant with variant 1, which gives the agent the 48 raw judge features and the churn probability. Adding the W2 trajectory or the W4 code to the raw features (variants 3 to 5) changes nothing significant: the differences lie between $-8\,\%$ and $+13\,\%$ and all have $p > 0.05$. The permutation test explains why. Shuffling the trajectory or the code between customers changes 0\,\% of the decisions in these variants, so the agent ignores the deep inputs. The raw features include amounts in the tens of thousands (seconds listened, for example), and next to them the deep inputs, which lie between $-3$ and $10$, carry almost no weight in the first layer.
+
+Once the scale problem is removed, the deep inputs are used. With only the 14 deep inputs (variant 6), the agent beats the 49-feature baseline with DQN against both partners ($+17.2\,\%$ against the customer agent and $+21.6\,\%$ against the static customer, 5 of 5 seeds, $p \le 0.02$), and PPO with variant 6 has the highest return of all policies against both partners. Shuffling the deep inputs now changes 34 to 40\,\% of DQN's decisions and 6 to 10\,\% of PPO's. With the standardised raw features plus the deep inputs (variant 7), shuffling still changes about a quarter of DQN's decisions, and DQN against the static customer earns 27.8\,\% more than the baseline. Standardising the raw features alone (variant 2) helps DQN by 22 to 25\,\% and does not help PPO.
+
+\input{tables/tab_ablation}
+
+The result we take from the ablation is that the two deep-learning models compress the customer from 49 numbers to 14 without losing what the retention agent needs, and that on equal scales the agent uses them as much as the raw features. They do not add information that the raw features lack, since variant 7 is no better than variant 2.
+
+\paragraph{Without the generative model.} In this system the Workshop~5 generator can only enter through the weekly trajectory model, as extra customers for its training. We repeated the best trajectory scenario of Workshop~5: the WGAN-GP generator with a temporal-convolution critic produced synthetic 90-day customers of both classes in the same encoding as the real ones, and we added 50\,\% of the real training size, at the real churn rate (32\,\%), to the users the weekly LSTM trains on. Early stopping, the tuning split and the March test stay real, the hyper-parameters are those selected for the original model, and we trained both versions with five seeds (\texttt{deep\_models/weekly\_trajectory/augment\_w5.py}). We then retrained the retention agent with the observation of variant 6 built from the augmented model (variant 8), with the same protocol and seeds.
+
+Table~\ref{tab:w5} gives the result. The synthetic customers make the forecast slightly worse. The error on active days in March rises from 1.196 to 1.228 and is worse in all five seeds ($p = 0.003$); the errors on seconds and songs and the AUC of next-week activity do not change significantly. The retention agent does not notice: its return with variant 8 lies between 2\,\% below and 5\,\% above variant 6, with no difference significant ($p \ge 0.35$), and shuffling the trajectory still changes 33 to 36\,\% of DQN's decisions, as before. Removing the generative model therefore costs nothing, and adding it brings nothing. This agrees with Workshop~5, where the same synthetic customers reproduced listening well but not renewal behaviour and changed the trajectory error of the daily model by less than 2\,\%. The trajectory enters the retention agent mostly through its direction (rising or falling), and a small change in the level of the forecast does not move the policy.
+
+\input{tables/tab_w5}
+
+\subsection{Failure analysis}
+\label{sec:exp_failures}
+
+To see where the retention agent fails we take the 20 policies of variants 6 and 7 that were trained and evaluated with the customer agent and classify each of their 10{,}000 test decisions (Table~\ref{tab:failures}). Only 34\,\% of the decisions end with an accepted offer that lowers the churn probability, and these decisions produce the whole return. The rest are split between rejected offers (28\,\%), customers left alone (22\,\%), accepted offers that change nothing (13\,\%) and customers for whom no offer is valid (2\,\%). We see five failure scenarios.
+
+\input{tables/tab_failures}
+
+\paragraph{Customers the catalogue cannot reach.} For 42\,\% of the test customers the only valid offer is content re-engagement. The agents contact 55\,\% of them, the customer agent accepts 3.6\,\% of these offers, and the return per customer is $0.6 \times 10^{-3}$, against $28.6 \times 10^{-3}$ for customers who can receive other offers. The cause is the action catalogue: the four targeted offers have eligibility rules (a December listening history for the trend push, several logins in the last month for the completion booster, and so on), and these customers meet none of them. A better policy cannot fix this; the system would need offers designed for them.
+
+\paragraph{Offers without effect.} Thirteen percent of the decisions are accepted offers after which the churn probability does not fall, and they lose a little on average ($-3.1 \times 10^{-3}$, the cost of the offer when the probability rises slightly). As discussed in Section~\ref{sec:exp_emergent}, an action can only add listening on days without listening, so it does nothing for customers who are already active on those days.
+
+\paragraph{Customers who would not have churned.} Each test pool contains 10 customers who renewed. The agents contact 80\,\% of them, slightly more than the churners (75\,\%), and earn $5.0 \times 10^{-3}$ per non-churner against $17.4 \times 10^{-3}$ per churner. Six percent of the decisions on non-churners have a negative reward (3.3\,\% for churners). The agent sees the judge's churn probability but not the label. The judge gives non-churners a lower probability on average (0.41 against 0.62 for churners), but a quarter of them score above 0.62, so the agent cannot set them apart. The offers they receive are mostly wasted.
+
+\paragraph{The highest-risk customers.} Split by the judge's churn probability, the quartile with the highest risk (mean probability 0.88) gets offers less often than any other (67\,\%, against 81\,\% in the lowest quartile), although it has as many valid offers and an accepted offer lowers its churn probability the most (by 0.055 on average, against 0.016 in the lowest quartile). Its return per customer is therefore no higher than that of the third quartile ($21 \times 10^{-3}$). The same quartile has the most decisions with a negative reward (5.2\,\%), so offers to these customers are both the most useful and the most variable, and the learned policies under-serve them.
+
+\paragraph{Partners and inputs that differ from training.} Two conditions outside the training distribution break the learned policies, and we analyse them in Section~\ref{sec:ma_robustness}. Against a customer that accepts exactly the offers that are bad for it, every learned policy earns less than the heuristic. With strong noise on the observation, some DQN policies lose up to a quarter of their return. A milder form of the same problem is the gap between validation and test: the test return of a policy is 6 to 19\,\% lower than the best validation return of its run. Most of this gap is a selection effect, because the best validation value is the maximum of many noisy measurements, and part of it comes from the test pools, which also contain customers who did not churn.

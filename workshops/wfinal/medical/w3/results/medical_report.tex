@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[margin=2cm]{geometry}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\title{Transferencia del agente de retención (W3) a la UCI}
+\date{}
+\begin{document}
+\maketitle
+\input{medical_tables.tex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{learning_curves.pdf}
+\caption{Retorno medio de validación por brazo (fuente 6; tras parar, cada semilla conserva su último valor).
+Las líneas grises son las políticas de referencia en el mismo split.}
+\label{fig:icu_curves}
+\end{figure}
+\end{document}

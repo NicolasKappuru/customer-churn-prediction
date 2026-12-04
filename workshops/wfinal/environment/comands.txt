@@ -48,3 +48,23 @@ python workshops/wfinal/evaluations/retention_dqn_vs_ppo.py --customer=agent
 
 # ── 5. Action diagnostic ─────────────────────────────────────────────────────
 python workshops/wfinal/train/action_diagnostic.py
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# MODO DL — Observacion con la trayectoria semanal de W2 (LSTM)
+# ══════════════════════════════════════════════════════════════════════════════
+# WFINAL_DEEP=trajectory agrega la trayectoria de la semana siguiente al corte:
+# nivel (dias activos, log segundos, log canciones) + direccion (delta vs la ultima semana) a la observacion: 49 -> 54.
+# Los artefactos llevan "_trajectory" en el nombre (no pisan los de arriba).
+
+# ── 0. Modelo semanal W2 (una vez) + verificacion de entradas ────────────────
+# notebook wfinal/notebooks/w2_weekly_trajectory.ipynb   (o: cd workshops/wfinal && python -m deep_models.weekly_trajectory)
+python workshops/wfinal/environment/neural_network/check_trajectory_inputs.py
+
+# ── 1. Retention DQN / PPO con trayectoria (estatico y customer agent) ───────
+WFINAL_DEEP=trajectory python workshops/wfinal/train/retention_train_dqn.py
+WFINAL_DEEP=trajectory python workshops/wfinal/train/retention_train_ppo.py
+WFINAL_DEEP=trajectory python workshops/wfinal/evaluations/retention_dqn_vs_ppo.py
+WFINAL_DEEP=trajectory python workshops/wfinal/train/retention_train_dqn.py --customer=agent
+WFINAL_DEEP=trajectory python workshops/wfinal/train/retention_train_ppo.py --customer=agent
+WFINAL_DEEP=trajectory python workshops/wfinal/evaluations/retention_dqn_vs_ppo.py --customer=agent

@@ -13,7 +13,9 @@ import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 
-from constants import ACTION_DEFINITIONS, N_OBSERVATION, DO_NOTHING_ACTION
+import pandas as pd
+
+from constants import ACTION_DEFINITIONS, N_OBSERVATION, DO_NOTHING_ACTION, DEEP_FEATURES, RAW_MODE
 from actions_manager import ActionsManager
 from supervised_model.customer_selector import CustomerSelector
 from supervised_model.preprocessor_customer_data import PreprocessorCustomerData
@@ -38,8 +40,17 @@ class KKBoxRetentionEnv(gym.Env):
         5 — Win-back inactive listener
         6 — Do nothing
 
-    Observation space: Box(shape=(49,), dtype=float32)
-        48 preprocessed XGBoost features + 1 churn probability
+    Observation space: Box(shape=(N_OBSERVATION,), dtype=float32)
+        [raw block] + [churn probability] + [deep blocks], set by constants.py:
+        - raw block (WFINAL_RAW): the 48 XGBoost features as computed (raw,
+          default: 48 + 1 = 49), after the W4 preprocessing (norm), or absent (none).
+        - "trajectory" (WFINAL_DEEP): W2 weekly-LSTM trajectory of the week
+          after the cutoff, level (exp_active_days, exp_log_secs, exp_log_songs)
+          and direction (delta_active_days, delta_log_secs vs the last week).
+        - "latent" (WFINAL_DEEP): mu of the W4 customer VAE.
+        Deep blocks are recomputed after an accepted action, so the next state
+        shows how the action moved the customer. ``info`` adds the trajectory
+        and its shape (trajectory_group) and the VAE segment, before and after.
     """
 
     metadata = {"render_modes": ["human"]}
@@ -57,6 +68,26 @@ class KKBoxRetentionEnv(gym.Env):
         self.preprocessor_customer_data = PreprocessorCustomerData()
         self.supervised_model = SupervisedModel()
         self.action_manager = ActionsManager()
+
+        # W2: weekly trajectory forecaster (only when enabled via WFINAL_DEEP).
+        self.trajectory_forecaster = None
+        if "trajectory" in DEEP_FEATURES:
+            from neural_network.trajectory_forecaster import TrajectoryForecaster, trajectory_group
+            # WFINAL_TRAJ_CKPT swaps the forecaster checkpoint (W5 ablation: LSTM trained with GAN users).
+            traj_ckpt = os.environ.get("WFINAL_TRAJ_CKPT")
+            self.trajectory_forecaster = TrajectoryForecaster(traj_ckpt) if traj_ckpt else TrajectoryForecaster()
+            self._trajectory_group = trajectory_group
+        # W4: customer VAE (mu for "latent", W4 preprocessing for WFINAL_RAW=norm).
+        self.customer_encoder = None
+        if "latent" in DEEP_FEATURES or RAW_MODE == "norm":
+            from neural_network.customer_encoder import CustomerEncoder
+            self.customer_encoder = CustomerEncoder()
+        # Per pool customer: {"trajectory": array | None, "encoding": dict | None}.
+        self._deep_cache: list[dict] | None = None
+        self.deep_before: dict = {"trajectory": None, "encoding": None}
+        self.deep_after: dict = {"trajectory": None, "encoding": None}
+        self.trajectory_before: np.ndarray | None = None
+        self.trajectory_after: np.ndarray | None = None
 
         self.customer_data: dict | None = None
         self.probability_churn_before: float = 0.0
@@ -119,6 +150,8 @@ class KKBoxRetentionEnv(gym.Env):
         self._current_pool_idx = idx
         self.customer_data = pool[idx]
         observation, self.probability_churn_before = self._obs_cache[idx]
+        self.deep_before = self._deep_cache[idx]
+        self.trajectory_before = self.deep_before["trajectory"]
         self.turn = 0
         self.accepted_actions = set()
         self.n_rejections = 0
@@ -135,18 +168,64 @@ class KKBoxRetentionEnv(gym.Env):
 
     def _build_obs_cache(self) -> None:
         pool = self.customer_selector._pool
-        obs_cache = []
-        features_cache = []
+        frames, probs = [], []
         for customer in pool:
             with redirect_stdout(io.StringIO()):
                 features = self.preprocessor_customer_data.preprocess_customer(customer)
-                prob = float(self.supervised_model.predict_probability(features))
-            obs_df = features.copy()
-            obs_df["churn_probability"] = prob
-            obs_cache.append((obs_df.to_numpy(dtype=np.float32).flatten(), prob))
-            features_cache.append(features.iloc[0])
-        self._obs_cache = obs_cache
-        self._features_series_cache = features_cache
+                probs.append(float(self.supervised_model.predict_probability(features)))
+            frames.append(features)
+        # Deep models run once on the whole pool (batched).
+        trajectories = self._forecast_pool(pool)
+        encodings = self._encode(pd.concat(frames, ignore_index=True))
+        deep = [{"trajectory": None if trajectories is None else trajectories[i],
+                 "encoding": None if encodings is None else {k: v[i] for k, v in encodings.items()}}
+                for i in range(len(pool))]
+        self._obs_cache = [(self._make_observation(f, p, d), p) for f, p, d in zip(frames, probs, deep)]
+        self._features_series_cache = [f.iloc[0] for f in frames]
+        self._deep_cache = deep
+
+    # ------------------------------------------------------------------
+    # Observation assembly (XGBoost features + churn prob + deep features)
+    # ------------------------------------------------------------------
+
+    def _forecast_pool(self, pool: list[dict]) -> np.ndarray | None:
+        """Batch W2 forecasts for the whole pool, or None when disabled."""
+        if self.trajectory_forecaster is None:
+            return None
+        sequences = np.stack([self.trajectory_forecaster.build_sequence(c) for c in pool])
+        return self.trajectory_forecaster.forecast_from_sequences(sequences)
+
+    def _forecast(self, customer: dict) -> np.ndarray | None:
+        if self.trajectory_forecaster is None:
+            return None
+        return self.trajectory_forecaster.forecast(customer)
+
+    def _encode(self, features_df) -> dict | None:
+        """W4 VAE on a DataFrame of 48-feature rows: mu, norm, segment (or None when disabled)."""
+        if self.customer_encoder is None:
+            return None
+        return self.customer_encoder.encode(features_df)
+
+    def _deep_state(self, customer: dict, features_df) -> dict:
+        enc = self._encode(features_df)
+        return {"trajectory": self._forecast(customer),
+                "encoding": None if enc is None else {k: v[0] for k, v in enc.items()}}
+
+    @staticmethod
+    def _make_observation(features, churn_probability: float, deep: dict) -> np.ndarray:
+        """[raw block] + [p_churn] + [deep blocks in WFINAL_DEEP order]."""
+        parts = []
+        if RAW_MODE == "raw":
+            parts.append(features.to_numpy(dtype=np.float32).flatten())
+        elif RAW_MODE == "norm":
+            parts.append(np.asarray(deep["encoding"]["norm"], dtype=np.float32))
+        parts.append(np.array([churn_probability], dtype=np.float32))
+        for block in DEEP_FEATURES:
+            if block == "trajectory":
+                parts.append(np.asarray(deep["trajectory"], dtype=np.float32))
+            elif block == "latent":
+                parts.append(np.asarray(deep["encoding"]["mu"], dtype=np.float32))
+        return np.concatenate(parts)
 
     def get_valid_actions(self) -> list[int]:
         """Return valid actions for the current customer state."""
@@ -170,6 +249,7 @@ class KKBoxRetentionEnv(gym.Env):
                 self.turn,
                 self.n_rejections,
                 self._rng,
+                customer_data=self.customer_data,
             )
 
         return self.step_with_decision(action, accepted)
@@ -188,6 +268,7 @@ class KKBoxRetentionEnv(gym.Env):
         if self.customer_data is customer_before:
             # No state change — reuse cached observation and churn probability
             self.probability_churn_after = self.probability_churn_before
+            self.deep_after = self.deep_before
             observation = self._obs_cache[self._current_pool_idx][0]
             new_features_for_bridge = None
         else:
@@ -198,9 +279,10 @@ class KKBoxRetentionEnv(gym.Env):
             self.probability_churn_after = float(
                 self.supervised_model.predict_probability(customer_features)
             )
-            obs_df = customer_features.copy()
-            obs_df["churn_probability"] = self.probability_churn_after
-            observation = obs_df.to_numpy(dtype=np.float32).flatten()
+            self.deep_after = self._deep_state(self.customer_data, customer_features)
+            observation = self._make_observation(
+                customer_features, self.probability_churn_after, self.deep_after
+            )
             new_features_for_bridge = customer_features
 
         prob_before_this_step = self.probability_churn_before
@@ -228,6 +310,17 @@ class KKBoxRetentionEnv(gym.Env):
             "valid_actions": [],
             "customer_reward": customer_reward,
         }
+        self.trajectory_after = self.deep_after["trajectory"]
+        if self.trajectory_forecaster is not None:
+            info["trajectory_before"] = self.trajectory_before
+            info["trajectory_after"] = self.trajectory_after
+            info["trajectory_group_before"] = self._trajectory_group(self.trajectory_before)
+            info["trajectory_group_after"] = self._trajectory_group(self.trajectory_after)
+        if self.customer_encoder is not None:
+            info["segment_before"] = int(self.deep_before["encoding"]["segment"])
+            info["segment_after"] = int(self.deep_after["encoding"]["segment"])
+        self.deep_before = self.deep_after
+        self.trajectory_before = self.trajectory_after
 
         if self._bridge is not None:
             if new_features_for_bridge is not None:

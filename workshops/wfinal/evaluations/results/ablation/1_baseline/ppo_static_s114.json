@@ -1,0 +1,28 @@
+{
+  "policy": "ppo",
+  "customer": "static",
+  "raw_mode": "raw",
+  "deep": [],
+  "run_tag": "_s114",
+  "n_observation": 49,
+  "checkpoint": "/home/alejandropenagos/Escritorio/Alejandro/Machine_Leaning/customer-churn-prediction/workshops/wfinal/checkpoints/retention_agent_ppo_s114_static.pt",
+  "pools": 5,
+  "episodes_per_pool": 100,
+  "mean_episode_return": 0.012135305197238922,
+  "mean_episode_return_pool_std": 0.0021955353559647266,
+  "mean_churn_probability_reduction": 0.012871047347784043,
+  "mean_churn_probability_reduction_pool_std": 0.002333909531297145,
+  "success_rate": 0.29800000000000004,
+  "success_rate_pool_std": 0.0406939798987516,
+  "acceptance_rate": 0.42721630850008496,
+  "acceptance_rate_pool_std": 0.05713839615524024,
+  "intervention_rate": 0.98,
+  "action_share": {
+    "Send content re-engagement": 0.422,
+    "Trend recovery push": 0.416,
+    "Completion booster": 0.116,
+    "Do nothing": 0.02,
+    "Reactivate dormant listener": 0.018,
+    "Listening intensifier": 0.008
+  }
+}

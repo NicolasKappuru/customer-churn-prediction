@@ -1,0 +1,5 @@
+algo,customer,val_best,test,gap_pct
+dqn,agent,0.017,0.0149,-11.4245
+dqn,static,0.0142,0.0113,-18.9105
+ppo,agent,0.0179,0.0167,-5.6084
+ppo,static,0.0149,0.0125,-15.8571

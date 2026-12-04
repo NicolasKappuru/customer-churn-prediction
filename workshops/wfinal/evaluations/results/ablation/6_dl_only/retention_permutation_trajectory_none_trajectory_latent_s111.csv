@@ -1,0 +1,2 @@
+policy,decisions_changed,return,return_shuffled,churn_reduction,churn_reduction_shuffled
+PPO,0.09,0.017986235262751577,0.017763972594738005,0.019081597626209257,0.018849125504493712

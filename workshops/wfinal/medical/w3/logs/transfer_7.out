@@ -1,0 +1,74 @@
+nohup: no se tendrá en cuenta la entrada
+Source policy (KKBox, wfinal 7_norm_dl): retention_agent_ppo_norm_trajectory_latent_s113_static.pt
+        policy  mean_return  sensitivity  false_alarm_rate    ppv  alerts_per_stay  median_lead_hours
+          wait      -0.1462       0.0000            0.0000    NaN           0.0000                NaN
+        random      -0.7126       0.8085            0.8357 0.1422           4.3412              144.0
+ xgb_threshold      -0.0982       0.6393            0.1968 0.3576           0.3272              132.0
+saps_threshold      -0.1413       0.0632            0.0143 0.4302           0.0268               48.0
+
+== T0 seed 110
+{'arm': 'T0', 'seed': 110, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 8250, 'best_val_return': -0.105, 'best_episode': 7500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1057 at episode 5750)', 'minutes': 1.6173, 'val_at_500': -0.1311, 'val_at_1000': -0.1311, 'val_at_2000': -0.1231, 'val_at_4000': -0.113, 'mean_return': -0.1091, 'sensitivity': 0.4308, 'false_alarm_rate': 0.0773, 'ppv': 0.4884, 'alerts_per_stay': 0.271, 'median_lead_hours': 114.0, 'share_a0': 0.0119, 'share_a1': 0.0042, 'share_a2': 0.0004, 'share_a3': 0.0021, 'share_a4': 0.0182, 'share_a5': 0.9632}
+
+== T0_frozen seed 110
+{'arm': 'T0_frozen', 'seed': 110, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 3500, 'best_val_return': -0.122, 'best_episode': 3250, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1260 at episode 1000)', 'minutes': 0.7305, 'val_at_500': -0.1321, 'val_at_1000': -0.126, 'val_at_2000': -0.1237, 'val_at_4000': -0.122, 'mean_return': -0.1313, 'sensitivity': 0.147, 'false_alarm_rate': 0.0164, 'ppv': 0.6056, 'alerts_per_stay': 0.291, 'median_lead_hours': 96.0, 'share_a0': 0.0094, 'share_a1': 0.0222, 'share_a2': 0.0002, 'share_a3': 0.0004, 'share_a4': 0.005, 'share_a5': 0.9628}
+
+== T1_frozen seed 110
+{'arm': 'T1_frozen', 'seed': 110, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 10000, 'best_val_return': -0.0991, 'best_episode': 7750, 'stop_reason': 'budget', 'minutes': 1.9919, 'val_at_500': -0.1542, 'val_at_1000': -0.1381, 'val_at_2000': -0.1329, 'val_at_4000': -0.12, 'mean_return': -0.1117, 'sensitivity': 0.4462, 'false_alarm_rate': 0.0855, 'ppv': 0.472, 'alerts_per_stay': 0.2218, 'median_lead_hours': 126.0, 'share_a0': 0.004, 'share_a1': 0.0047, 'share_a2': 0.0, 'share_a3': 0.001, 'share_a4': 0.0205, 'share_a5': 0.9697}
+
+== T1_finetune seed 110
+{'arm': 'T1_finetune', 'seed': 110, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 3500, 'best_val_return': -0.1359, 'best_episode': 2750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1381 at episode 1000)', 'minutes': 0.7109, 'val_at_500': -0.1542, 'val_at_1000': -0.1381, 'val_at_2000': -0.1365, 'val_at_4000': -0.1359, 'mean_return': -0.1412, 'sensitivity': 0.0205, 'false_alarm_rate': 0.0026, 'ppv': 0.5714, 'alerts_per_stay': 0.2243, 'median_lead_hours': 189.0, 'share_a0': 0.013, 'share_a1': 0.0057, 'share_a2': 0.0088, 'share_a3': 0.0003, 'share_a4': 0.0005, 'share_a5': 0.9718}
+
+== T0 seed 111
+{'arm': 'T0', 'seed': 111, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 10000, 'best_val_return': -0.0998, 'best_episode': 7500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.0998 at episode 7500)', 'minutes': 1.928, 'val_at_500': -0.1458, 'val_at_1000': -0.1347, 'val_at_2000': -0.1347, 'val_at_4000': -0.1147, 'mean_return': -0.1107, 'sensitivity': 0.4632, 'false_alarm_rate': 0.0852, 'ppv': 0.4822, 'alerts_per_stay': 0.337, 'median_lead_hours': 120.0, 'share_a0': 0.0196, 'share_a1': 0.0008, 'share_a2': 0.0039, 'share_a3': 0.0001, 'share_a4': 0.0219, 'share_a5': 0.9538}
+
+== T0_frozen seed 111
+{'arm': 'T0_frozen', 'seed': 111, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 7250, 'best_val_return': -0.1005, 'best_episode': 6750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1006 at episode 4750)', 'minutes': 1.4268, 'val_at_500': -0.1439, 'val_at_1000': -0.1427, 'val_at_2000': -0.1257, 'val_at_4000': -0.1068, 'mean_return': -0.1025, 'sensitivity': 0.4615, 'false_alarm_rate': 0.0758, 'ppv': 0.5104, 'alerts_per_stay': 0.2667, 'median_lead_hours': 126.0, 'share_a0': 0.0153, 'share_a1': 0.0014, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0197, 'share_a5': 0.9636}
+
+== T1_frozen seed 111
+{'arm': 'T1_frozen', 'seed': 111, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 9500, 'best_val_return': -0.1025, 'best_episode': 7000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1025 at episode 7000)', 'minutes': 1.892, 'val_at_500': -0.3104, 'val_at_1000': -0.1418, 'val_at_2000': -0.1256, 'val_at_4000': -0.1185, 'mean_return': -0.1147, 'sensitivity': 0.4325, 'false_alarm_rate': 0.084, 'ppv': 0.4685, 'alerts_per_stay': 0.1708, 'median_lead_hours': 120.0, 'share_a0': 0.0001, 'share_a1': 0.0019, 'share_a2': 0.0016, 'share_a3': 0.0, 'share_a4': 0.0193, 'share_a5': 0.977}
+
+== T1_finetune seed 111
+{'arm': 'T1_finetune', 'seed': 111, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 8750, 'best_val_return': -0.1166, 'best_episode': 8250, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1195 at episode 6250)', 'minutes': 1.7894, 'val_at_500': -0.3104, 'val_at_1000': -0.1418, 'val_at_2000': -0.1394, 'val_at_4000': -0.1322, 'mean_return': -0.127, 'sensitivity': 0.1915, 'false_alarm_rate': 0.0302, 'ppv': 0.5209, 'alerts_per_stay': 0.2347, 'median_lead_hours': 120.0, 'share_a0': 0.0066, 'share_a1': 0.0012, 'share_a2': 0.0148, 'share_a3': 0.0, 'share_a4': 0.0079, 'share_a5': 0.9695}
+
+== T0 seed 112
+{'arm': 'T0', 'seed': 112, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 6500, 'best_val_return': -0.1102, 'best_episode': 6500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1119 at episode 4000)', 'minutes': 1.2876, 'val_at_500': -0.1474, 'val_at_1000': -0.137, 'val_at_2000': -0.119, 'val_at_4000': -0.1119, 'mean_return': -0.1142, 'sensitivity': 0.5402, 'false_alarm_rate': 0.1048, 'ppv': 0.4688, 'alerts_per_stay': 0.47, 'median_lead_hours': 120.0, 'share_a0': 0.0269, 'share_a1': 0.0099, 'share_a2': 0.0011, 'share_a3': 0.0, 'share_a4': 0.0268, 'share_a5': 0.9351}
+
+== T0_frozen seed 112
+{'arm': 'T0_frozen', 'seed': 112, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 8250, 'best_val_return': -0.1029, 'best_episode': 7000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1069 at episode 5750)', 'minutes': 1.6366, 'val_at_500': -0.1638, 'val_at_1000': -0.1353, 'val_at_2000': -0.1272, 'val_at_4000': -0.1199, 'mean_return': -0.099, 'sensitivity': 0.4974, 'false_alarm_rate': 0.0887, 'ppv': 0.4899, 'alerts_per_stay': 0.1812, 'median_lead_hours': 114.0, 'share_a0': 0.0019, 'share_a1': 0.0012, 'share_a2': 0.0, 'share_a3': 0.0, 'share_a4': 0.0218, 'share_a5': 0.975}
+
+== T1_frozen seed 112
+{'arm': 'T1_frozen', 'seed': 112, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 8250, 'best_val_return': -0.1011, 'best_episode': 8250, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1035 at episode 5750)', 'minutes': 1.6841, 'val_at_500': -0.2409, 'val_at_1000': -0.1415, 'val_at_2000': -0.1415, 'val_at_4000': -0.128, 'mean_return': -0.1114, 'sensitivity': 0.3658, 'false_alarm_rate': 0.0539, 'ppv': 0.5377, 'alerts_per_stay': 0.116, 'median_lead_hours': 111.0, 'share_a0': 0.0, 'share_a1': 0.0001, 'share_a2': 0.0008, 'share_a3': 0.0017, 'share_a4': 0.0127, 'share_a5': 0.9847}
+
+== T1_finetune seed 112
+{'arm': 'T1_finetune', 'seed': 112, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 10000, 'best_val_return': -0.1157, 'best_episode': 10000, 'stop_reason': 'budget', 'minutes': 2.0767, 'val_at_500': -0.2409, 'val_at_1000': -0.1415, 'val_at_2000': -0.1381, 'val_at_4000': -0.1331, 'mean_return': -0.1289, 'sensitivity': 0.147, 'false_alarm_rate': 0.0155, 'ppv': 0.6187, 'alerts_per_stay': 0.0935, 'median_lead_hours': 111.0, 'share_a0': 0.0, 'share_a1': 0.0012, 'share_a2': 0.0049, 'share_a3': 0.0034, 'share_a4': 0.0024, 'share_a5': 0.9881}
+
+== T0 seed 113
+{'arm': 'T0', 'seed': 113, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 5000, 'best_val_return': -0.1198, 'best_episode': 3750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1222 at episode 2500)', 'minutes': 1.0355, 'val_at_500': -0.167, 'val_at_1000': -0.1482, 'val_at_2000': -0.1312, 'val_at_4000': -0.1198, 'mean_return': -0.1325, 'sensitivity': 0.1556, 'false_alarm_rate': 0.0246, 'ppv': 0.52, 'alerts_per_stay': 0.5857, 'median_lead_hours': 108.0, 'share_a0': 0.0615, 'share_a1': 0.0019, 'share_a2': 0.0036, 'share_a3': 0.0048, 'share_a4': 0.003, 'share_a5': 0.9252}
+
+== T0_frozen seed 113
+{'arm': 'T0_frozen', 'seed': 113, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 5000, 'best_val_return': -0.1078, 'best_episode': 2500, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1078 at episode 2500)', 'minutes': 1.0059, 'val_at_500': -0.1436, 'val_at_1000': -0.1378, 'val_at_2000': -0.1193, 'val_at_4000': -0.1078, 'mean_return': -0.1289, 'sensitivity': 0.147, 'false_alarm_rate': 0.0234, 'ppv': 0.5181, 'alerts_per_stay': 0.1065, 'median_lead_hours': 156.0, 'share_a0': 0.0042, 'share_a1': 0.0018, 'share_a2': 0.0016, 'share_a3': 0.0016, 'share_a4': 0.0045, 'share_a5': 0.9863}
+
+== T1_frozen seed 113
+{'arm': 'T1_frozen', 'seed': 113, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 7000, 'best_val_return': -0.1055, 'best_episode': 6750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1095 at episode 4500)', 'minutes': 1.4047, 'val_at_500': -0.1485, 'val_at_1000': -0.1316, 'val_at_2000': -0.121, 'val_at_4000': -0.1169, 'mean_return': -0.1174, 'sensitivity': 0.2872, 'false_alarm_rate': 0.0451, 'ppv': 0.5217, 'alerts_per_stay': 0.2185, 'median_lead_hours': 129.0, 'share_a0': 0.0078, 'share_a1': 0.0002, 'share_a2': 0.0094, 'share_a3': 0.0, 'share_a4': 0.0114, 'share_a5': 0.9712}
+
+== T1_finetune seed 113
+{'arm': 'T1_finetune', 'seed': 113, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 3500, 'best_val_return': -0.1316, 'best_episode': 1000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1316 at episode 1000)', 'minutes': 0.7149, 'val_at_500': -0.1485, 'val_at_1000': -0.1316, 'val_at_2000': -0.1316, 'val_at_4000': -0.1316, 'mean_return': -0.1429, 'sensitivity': 0.0205, 'false_alarm_rate': 0.0029, 'ppv': 0.5455, 'alerts_per_stay': 0.2193, 'median_lead_hours': 96.0, 'share_a0': 0.0136, 'share_a1': 0.0116, 'share_a2': 0.0016, 'share_a3': 0.0, 'share_a4': 0.0009, 'share_a5': 0.9724}
+
+== T0 seed 114
+{'arm': 'T0', 'seed': 114, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 4250, 'best_val_return': -0.1129, 'best_episode': 2000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1137 at episode 1750)', 'minutes': 0.8354, 'val_at_500': -0.147, 'val_at_1000': -0.1379, 'val_at_2000': -0.1129, 'val_at_4000': -0.1129, 'mean_return': -0.1234, 'sensitivity': 0.2325, 'false_alarm_rate': 0.0419, 'ppv': 0.4875, 'alerts_per_stay': 0.4143, 'median_lead_hours': 132.0, 'share_a0': 0.0359, 'share_a1': 0.0059, 'share_a2': 0.0025, 'share_a3': 0.0001, 'share_a4': 0.0103, 'share_a5': 0.9453}
+
+== T0_frozen seed 114
+{'arm': 'T0_frozen', 'seed': 114, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 7000, 'best_val_return': -0.1043, 'best_episode': 4750, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1077 at episode 4500)', 'minutes': 1.3945, 'val_at_500': -0.1699, 'val_at_1000': -0.1699, 'val_at_2000': -0.1257, 'val_at_4000': -0.1099, 'mean_return': -0.1148, 'sensitivity': 0.3709, 'false_alarm_rate': 0.0764, 'ppv': 0.454, 'alerts_per_stay': 0.1365, 'median_lead_hours': 126.0, 'share_a0': 0.0014, 'share_a1': 0.0, 'share_a2': 0.0, 'share_a3': 0.0001, 'share_a4': 0.017, 'share_a5': 0.9815}
+
+== T1_frozen seed 114
+{'arm': 'T1_frozen', 'seed': 114, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 8500, 'best_val_return': -0.1048, 'best_episode': 6000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1048 at episode 6000)', 'minutes': 1.6366, 'val_at_500': -0.2132, 'val_at_1000': -0.1526, 'val_at_2000': -0.1323, 'val_at_4000': -0.1183, 'mean_return': -0.1143, 'sensitivity': 0.3385, 'false_alarm_rate': 0.0735, 'ppv': 0.441, 'alerts_per_stay': 0.166, 'median_lead_hours': 126.0, 'share_a0': 0.0016, 'share_a1': 0.0002, 'share_a2': 0.0044, 'share_a3': 0.0004, 'share_a4': 0.0161, 'share_a5': 0.9773}
+
+== T1_finetune seed 114
+{'arm': 'T1_finetune', 'seed': 114, 'source': 'retention_agent_ppo_norm_trajectory_latent_s113_static.pt', 'episodes': 7750, 'best_val_return': -0.1197, 'best_episode': 7000, 'stop_reason': 'converged: no improvement in 10 validations (best -0.1223 at episode 5250)', 'minutes': 1.553, 'val_at_500': -0.2132, 'val_at_1000': -0.1526, 'val_at_2000': -0.146, 'val_at_4000': -0.132, 'mean_return': -0.1297, 'sensitivity': 0.1282, 'false_alarm_rate': 0.0138, 'ppv': 0.6148, 'alerts_per_stay': 0.3033, 'median_lead_hours': 156.0, 'share_a0': 0.0177, 'share_a1': 0.0014, 'share_a2': 0.015, 'share_a3': 0.0018, 'share_a4': 0.0029, 'share_a5': 0.9613}
+
+              mean_return  sensitivity  false_alarm_rate  val_at_1000
+arm                                                                 
+T0               -0.1180       0.3644            0.0668      -0.1378
+T0_frozen        -0.1153       0.3248            0.0562      -0.1423
+T1_finetune      -0.1339       0.1015            0.0130      -0.1411
+T1_frozen        -0.1139       0.3740            0.0684      -0.1411

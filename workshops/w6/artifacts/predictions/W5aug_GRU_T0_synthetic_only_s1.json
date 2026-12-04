@@ -1,0 +1,8 @@
+{
+  "family": "sequence + W5 augmentation",
+  "scenario": "synthetic_only",
+  "n_synthetic": 785,
+  "best_epoch": 1,
+  "stop_log_loss": 0.4479398727416992,
+  "seconds": 11.134872913360596
+}

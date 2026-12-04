@@ -1,0 +1,6 @@
+{
+  "family": "clinical score",
+  "input": "SOFA",
+  "coef": 0.13487127644015248,
+  "intercept": -2.7821182119174956
+}

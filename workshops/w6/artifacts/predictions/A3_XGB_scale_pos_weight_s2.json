@@ -1,0 +1,7 @@
+{
+  "family": "tabular (W1)",
+  "variant": "A3_XGB_scale_pos_weight",
+  "n_features": 276,
+  "stop_log_loss": 0.30754998326301575,
+  "scale_pos_weight": 6.13375796178344
+}

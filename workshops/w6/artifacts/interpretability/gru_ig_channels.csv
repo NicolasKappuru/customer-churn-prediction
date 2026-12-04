@@ -1,0 +1,113 @@
+channel,mean_abs_ig,series,kind
+MAP_dt,0.58626497,MAP,measurement process
+GCS,0.54337806,GCS,physiological value
+Temp_dt,0.53066075,Temp,measurement process
+Urine_dt,0.4978087,Urine,measurement process
+SysABP_mask,0.45910576,SysABP,measurement process
+Na_dt,0.4020934,Na,measurement process
+Glucose_dt,0.4008322,Glucose,measurement process
+GCS_dt,0.37533626,GCS,measurement process
+DiasABP_mask,0.32921344,DiasABP,measurement process
+Age,0.30346614,Age,descriptor
+Urine_mask,0.2949157,Urine,measurement process
+DiasABP_dt,0.2850144,DiasABP,measurement process
+BUN,0.28353155,BUN,physiological value
+SysABP,0.27775693,SysABP,physiological value
+ICUType_2,0.2739221,ICUType,descriptor
+HR_mask,0.25232863,HR,measurement process
+MechVent_dt,0.23930943,MechVent,measurement process
+HR,0.23871168,HR,physiological value
+K_dt,0.23251876,K,measurement process
+Weight,0.22978546,Weight,physiological value
+HR_dt,0.22675705,HR,measurement process
+SysABP_dt,0.2260694,SysABP,measurement process
+MAP,0.22598767,MAP,physiological value
+Urine,0.20052725,Urine,physiological value
+HCO3,0.19715202,HCO3,physiological value
+MAP_mask,0.19260195,MAP,measurement process
+Temp,0.18965311,Temp,physiological value
+Glucose,0.18909024,Glucose,physiological value
+DiasABP,0.18224353,DiasABP,physiological value
+PaCO2_dt,0.18049327,PaCO2,measurement process
+Mg_dt,0.17575431,Mg,measurement process
+HCT,0.17397268,HCT,physiological value
+GCS_mask,0.1579124,GCS,measurement process
+Height_missing,0.14605384,Height,descriptor
+pH,0.14556792,pH,physiological value
+WBC,0.14470978,WBC,physiological value
+Weight_mask,0.14044975,Weight,measurement process
+Creatinine,0.13783345,Creatinine,physiological value
+Lactate,0.13692445,Lactate,physiological value
+Weight_dt,0.1360359,Weight,measurement process
+HCO3_dt,0.13554698,HCO3,measurement process
+Creatinine_dt,0.13359913,Creatinine,measurement process
+BUN_dt,0.12770535,BUN,measurement process
+HCT_dt,0.12556472,HCT,measurement process
+PaO2_dt,0.122363135,PaO2,measurement process
+RespRate_mask,0.11046728,RespRate,measurement process
+pH_dt,0.1076676,pH,measurement process
+Platelets,0.10482273,Platelets,physiological value
+Bilirubin,0.10463577,Bilirubin,physiological value
+FiO2_dt,0.0972993,FiO2,measurement process
+WBC_dt,0.09145815,WBC,measurement process
+ICUType_3,0.08785853,ICUType,descriptor
+ALT,0.08564349,ALT,physiological value
+AST,0.085159905,AST,physiological value
+Mg,0.08453672,Mg,physiological value
+PaO2,0.081785485,PaO2,physiological value
+Gender,0.07725527,Gender,descriptor
+TroponinT_dt,0.07654268,TroponinT,measurement process
+ICUType_1,0.07589148,ICUType,descriptor
+FiO2,0.06969776,FiO2,physiological value
+Temp_mask,0.066615,Temp,measurement process
+ICUType_4,0.06532772,ICUType,descriptor
+ALP_dt,0.06528672,ALP,measurement process
+Albumin,0.060135033,Albumin,physiological value
+PaCO2,0.055320635,PaCO2,physiological value
+Height,0.054550655,Height,descriptor
+SaO2_dt,0.053696994,SaO2,measurement process
+RespRate_dt,0.051798727,RespRate,measurement process
+K,0.047974072,K,physiological value
+Na,0.046260122,Na,physiological value
+Platelets_dt,0.045597713,Platelets,measurement process
+HCO3_mask,0.043098178,HCO3,measurement process
+ALT_dt,0.042724296,ALT,measurement process
+Lactate_dt,0.04176849,Lactate,measurement process
+AST_dt,0.040896602,AST,measurement process
+Albumin_dt,0.037436303,Albumin,measurement process
+ALP,0.03400287,ALP,physiological value
+Bilirubin_dt,0.031086454,Bilirubin,measurement process
+SaO2,0.029345531,SaO2,physiological value
+Glucose_mask,0.028999291,Glucose,measurement process
+Mg_mask,0.028061504,Mg,measurement process
+RespRate,0.025937788,RespRate,physiological value
+TroponinT,0.020664442,TroponinT,physiological value
+HCT_mask,0.019458622,HCT,measurement process
+TroponinI_dt,0.018140776,TroponinI,measurement process
+MechVent_mask,0.017832851,MechVent,measurement process
+TroponinI,0.01686063,TroponinI,physiological value
+Cholesterol_dt,0.016370606,Cholesterol,measurement process
+PaO2_mask,0.014729356,PaO2,measurement process
+BUN_mask,0.013506107,BUN,measurement process
+K_mask,0.013114911,K,measurement process
+Platelets_mask,0.012829281,Platelets,measurement process
+PaCO2_mask,0.012769184,PaCO2,measurement process
+SaO2_mask,0.012752309,SaO2,measurement process
+FiO2_mask,0.012555138,FiO2,measurement process
+Cholesterol,0.011816226,Cholesterol,physiological value
+WBC_mask,0.011483237,WBC,measurement process
+Na_mask,0.010943683,Na,measurement process
+pH_mask,0.009464534,pH,measurement process
+Creatinine_mask,0.007285603,Creatinine,measurement process
+Lactate_mask,0.0072574625,Lactate,measurement process
+Albumin_mask,0.0069418806,Albumin,measurement process
+ALP_mask,0.0054644826,ALP,measurement process
+Bilirubin_mask,0.005382054,Bilirubin,measurement process
+AST_mask,0.004160056,AST,measurement process
+ALT_mask,0.003545749,ALT,measurement process
+Gender_missing,0.0027310166,Gender,descriptor
+TroponinI_mask,0.0015149529,TroponinI,measurement process
+TroponinT_mask,0.00067952694,TroponinT,measurement process
+Cholesterol_mask,9.9102675e-05,Cholesterol,measurement process
+MechVent,0.0,MechVent,physiological value
+Age_missing,0.0,Age,descriptor

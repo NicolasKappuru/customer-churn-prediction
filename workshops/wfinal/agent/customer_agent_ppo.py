@@ -1,4 +1,4 @@
-﻿"""Customer-side PPO agent for the KKBox retention environment."""
+"""Customer-side PPO agent for the KKBox retention environment."""
 
 from __future__ import annotations
 
@@ -309,8 +309,10 @@ class CustomerPPOAgent:
     def _rollout_to_tensors(
         self, rollout: Sequence[CustomerTransition]
     ) -> dict[str, torch.Tensor]:
+        # Same normalisation as select_action / accept_probability: the policy ratio
+        # and the value targets must be computed on the inputs the policy acted on.
         states = torch.as_tensor(
-            np.stack([item.state for item in rollout]),
+            np.stack([self._apply_normalizer(item.state) for item in rollout]),
             dtype=torch.float32, device=self.device,
         )
         actions = torch.as_tensor(
@@ -327,7 +329,7 @@ class CustomerPPOAgent:
             [item.value for item in rollout], dtype=torch.float32, device=self.device,
         )
         next_states = torch.as_tensor(
-            np.stack([item.next_state for item in rollout]),
+            np.stack([self._apply_normalizer(item.next_state) for item in rollout]),
             dtype=torch.float32, device=self.device,
         )
         terminated = torch.as_tensor(

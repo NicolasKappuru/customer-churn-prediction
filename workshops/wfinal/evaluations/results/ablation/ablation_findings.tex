@@ -1,0 +1,40 @@
+% Key findings of the observation ablation (variants 1-7, 5 seeds). Numbers from ablation_tables.tex.
+% Rewritten 2026-12-02 after the customer-agent fix (agent-customer runs retrained; static runs unchanged).
+\begin{table}[ht]
+\centering
+\small
+\caption{Hallazgos principales del ablation de la observación del agente de retención.}
+\label{tab:ablation_findings}
+\begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
+\toprule
+Hallazgo & Evidencia \\
+\midrule
+Con cliente static los agentes RL superan claramente a las referencias &
+Retorno 1.25--1.64$\times$ el de la heurística; éxito 23--29\% frente a 20\% (heurística) y 15\% (aleatoria). \\
+Con cliente agente la heurística es competitiva &
+La oferta válida más barata obtiene 13.95$\times10^{-3}$ y éxito 32\%; los agentes RL quedan entre 0.92 y 1.24$\times$ ese retorno (mejores: DQN Norm 16.8, PPO Solo DL 17.3). \\
+Corregir el agente cliente casi duplica el retorno contra él &
+Antes de la corrección: 7.6--9.4$\times10^{-3}$ y aceptación 23--45\%; ahora 12.9--17.3$\times10^{-3}$ y aceptación 50--71\%, porque el agente cliente ve ya si la oferta le conviene. \\
+Añadir W2/W4 a las features crudas no cambia el rendimiento &
+Variantes 3--5: $\Delta$ entre $-4\%$ y $+13\%$ frente al baseline, todas con $p>0.05$. \\
+Con features crudas sin normalizar el agente ignora las de DL &
+Test de permutación: 0\% de decisiones cambian al barajar trayectoria o $z$ (variantes 3--5). \\
+Solo DL (14 dims) supera al baseline (49 dims) con DQN &
+DQN static $+21.6\%$ y DQN agent $+17.2\%$ (5/5 semillas, $p\le0.02$ en ambos); PPO Solo DL tiene el mejor retorno con los dos clientes (17.3 y 12.9$\times10^{-3}$). \\
+En solo DL las features de W2/W4 sí guían la política &
+Barajarlas cambia 34--40\% de las decisiones de DQN y 6--10\% de las de PPO. \\
+Con todo normalizado (variante 7) el agente también usa W2/W4 &
+Barajarlas cambia 24--26\% de las decisiones de DQN; DQN static $+27.8\%$ (5/5, $p=0.02$), DQN agent $+17.0\%$ ($p=0.13$). \\
+Normalizar ayuda a DQN y no a PPO &
+DQN $+24.7\%$ (agent, $p=0.01$) y $+22.0\%$ (static, $p=0.03$); PPO $+4.5\%$ y $-6.1\%$, sin significancia. \\
+Los agentes combinan varias estrategias; ninguno colapsa a una &
+La acción más usada cubre $\sim$45--50\% de las decisiones (máx.\ 89\% en una semilla); se usan 3.4--3.5 acciones por agente. \\
+La máscara de acciones limita el reparto &
+Solo 2.7 acciones válidas por turno; Reactivar (7\%) e Intensificar (8\%) casi nunca están disponibles, de ahí su baja frecuencia. \\
+La estrategia depende del tipo de cliente &
+Con cliente static domina Tendencia (70--91\% cuando está disponible); con cliente agente baja a 43--69\%, y DQN elige Contenido en el 51\% de los turnos en que puede. \\
+Las acciones mejoran la trayectoria prevista por el LSTM &
+$+0.10$ a $+0.17$ días activos esperados y $+0.11$ a $+0.22$ log-segundos por semana; mayor con cliente agente, que acepta más ofertas. \\
+\bottomrule
+\end{tabular}
+\end{table}
