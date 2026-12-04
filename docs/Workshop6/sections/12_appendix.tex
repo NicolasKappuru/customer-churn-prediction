@@ -1,0 +1,176 @@
+\section{Reproducibility}
+\label{app:repro}
+
+All results can be regenerated from the repository (branch \code{w6}, folder \code{workshops/w6}). The dataset
+is versioned in the repository as \code{workshops/w6/dataset/physionet2012.zip} (23\,MB, an unmodified copy of
+\url{https://physionet.org/content/challenge-2012/1.0.0/}, ODC-By 1.0 license); the first run of
+\code{01_prepare_data.py} extracts it automatically into \code{workshops/data/physionet2012/}, which is
+gitignored. Then, from \code{workshops/w6}:
+
+\begin{verbatim}
+python 01_prepare_data.py        # cleaning, hourly tensor, aggregates, EDA
+python 02_tabular_baselines.py   # W1 models, SAPS-I/SOFA, XGBoost ablations
+python 03_sequence_transfer.py   # W2 GRU/LSTM, transfer arms T0-T2, ablations A2/A3
+python 04_autoencoders.py        # W4 AE/VAE
+python 05_gan_augmentation.py    # W5 WTimeGAN-TCN and augmentation
+python 06_evaluate_medical.py    # clinical metrics, master table, DCA, fairness
+python 07_interpretability.py    # TreeSHAP, IG, 15 cases, failure modes
+\end{verbatim}
+
+Every model writes its predictions for the 12{,}000 stays to \code{artifacts/predictions/<run>.csv} and its
+weights to \code{checkpoints/}. Step 6 recomputes every table of Sections~\ref{sec:evaluation}--\ref{sec:deployment}
+from those files. Re-running steps 1 and 6 reproduced the cache and the master table byte for byte, and reloading
+the saved checkpoints reproduces the stored predictions (maximum difference $5 \times 10^{-7}$). All runs used a
+2-core CPU without GPU (PyTorch 2.15, XGBoost, scikit-learn); seeds are fixed (110 for splits and tuning, 0--2
+for the sequence arms).
+
+\section{Preprocessing and hyperparameter details}
+\label{app:details}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Physiological ranges (values outside are set to missing) and log-transformed series.}
+\begin{tabular}{lcc|lcc}
+\toprule
+\textbf{Series} & \textbf{Valid range} & \textbf{log1p} & \textbf{Series} & \textbf{Valid range} & \textbf{log1p} \\
+\midrule
+ALP & 1--3000 & yes & MechVent & 0--1 &  \\
+ALT & 1--15000 & yes & Mg & 0.3--10 &  \\
+AST & 1--15000 & yes & Na & 90--200 &  \\
+Albumin & 0.5--7 &  & PaCO$_2$ & 5--200 &  \\
+BUN & 1--250 & yes & PaO$_2$ & 10--800 & yes \\
+Bilirubin & 0.1--60 & yes & Platelets & 1--2000 & yes \\
+Cholesterol & 20--600 &  & RespRate & 1--80 &  \\
+Creatinine & 0.1--25 & yes & SaO2 & 20--100 &  \\
+DiasABP & 5--200 &  & SysABP & 20--300 &  \\
+FiO$_2$ & 0.21--1 &  & Temp & 25--45 &  \\
+GCS & 3--15 &  & TroponinI & 0--100 & yes \\
+Glucose & 10--1500 & yes & TroponinT & 0--50 & yes \\
+HCO$_3$ & 2--60 &  & Urine & 0--3000 & yes \\
+HCT & 5--75 &  & WBC & 0.1--200 & yes \\
+HR & 10--300 &  & Weight & 20--300 &  \\
+K & 1--12 &  & pH & 6.5--8 &  \\
+Lactate & 0.1--40 & yes & Age & 15--100 &  \\
+MAP & 10--250 &  & Height & 100--250 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Selected hyperparameters.}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\textbf{Model} & \textbf{Configuration} \\
+\midrule
+M1 Logistic regression & L2, $C = 0.0039$ (15 Optuna trials); median imputation + missing indicators + standardisation \\
+M2 Random forest & 400 trees, max depth 17, min samples per leaf 8, max features 0.24 (20 trials) \\
+M3 XGBoost & learning rate 0.062, max depth 6, min child weight 1.84, subsample 0.62, colsample 0.55,
+$\lambda = 3.07$, $\alpha = 2.45$, early stopping on \code{stop} (40 trials) \\
+GRU / LSTM (all arms) & 2 layers $\times$ 64 units, BatchNorm + linear head, AdamW lr $10^{-3}$, weight decay $10^{-3}$,
+batch 128, gradient clipping 1.0, early stopping (patience 5, max 40 epochs) \\
+T1 fine-tune & warm-up 10 epochs (input projection, BatchNorm, head), then all weights at lr $10^{-4}$ \\
+T2 forecaster & hours 0--35 $\rightarrow$ values of hours 36--47 (34 series), masked MSE, same optimiser \\
+W4 AE / VAE & dense 276$\rightarrow$128$\rightarrow$64$\rightarrow z$; AE $z = 16$, VAE $z = 16$, $\beta = 0.5$ (KL warm-up 10 epochs);
+selected on \code{stop} AUROC from $z \in \{8, 16, 32\}$, $\beta \in \{0.5, 1, 4\}$ \\
+W5 WTimeGAN-TCN & GRU modules, hidden 28, 3 layers, TCN critic, $n_\text{critic} = 3$, generator lr $1.6 \times 10^{-3}$,
+critic lr $6.4 \times 10^{-5}$, 1{,}500 iterations per phase, batch 128 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Additional figures}
+\label{app:figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{sampling_heatmap.png}
+\caption{Irregular sampling: share of stays with at least one measurement of each series in each hour.
+Vital signs are charted almost every hour; laboratory tests appear in bursts (often at admission and in the
+morning); troponin, cholesterol and albumin are rare.}
+\label{fig:sampling}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{ae_reconstruction_error.png}
+\includegraphics[width=0.42\textwidth]{ae_latent_pca.png}
+\caption{W4 autoencoder trained on survivors. Left: the reconstruction error of non-survivors is only
+slightly shifted to the right. Right: first two principal components of the latent code on set C.}
+\label{fig:ae}
+\end{figure}
+
+\section{The 15 case explanations}
+\label{app:cases}
+
+Each figure shows, for one stay of set C, the six largest TreeSHAP contributions of XGBoost (left; orange
+raises and blue lowers the risk) and the Integrated Gradients heatmap of the selected GRU for the 12 most
+attributed series (right; red raises and blue lowers the risk). Cases 1--5 are true positives, 6--10 false
+negatives and 11--15 false positives (Table~\ref{tab:cases}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_01_TP_154099.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_02_TP_156744.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_03_TP_157276.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_04_TP_155981.png}
+\caption{Case 4 (TP). An 85-year-old surgical patient in deep coma (last GCS 3). SHAP: GCS and age dominate;
+the 31 GCS checks (neurological monitoring) also add risk. IG heatmap: the GRU concentrates its evidence on the
+GCS channels of the last five hours, partly offset by heart rate.}
+\label{fig:case_tp}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_05_TP_154050.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_06_FN_156197.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_07_FN_162788.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_08_FN_157132.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_09_FN_162562.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_10_FN_153082.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_11_FP_162780.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_12_FP_158080.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_13_FP_156919.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_14_FP_155754.png}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{cases/case_15_FP_153348.png}
+\end{figure}

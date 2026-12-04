@@ -1,0 +1,62 @@
+\section{Domain-Specific Models (Workshops 2--5, Original Domain)}
+\label{sec:domain_models}
+
+This section summarises the models of Workshops~2--5 in the KKBox domain, because they are the
+components we try to transfer. Table~\ref{tab:w2w5} collects the key numbers.
+
+\paragraph{W2 --- recurrent networks.} A stack of two GRU or LSTM layers with 64 units reads the 90
+daily steps of each customer (14 channels: 8 listening and 6 payment channels). The last hidden state
+goes through BatchNorm and a linear head. On the manual segment, the LSTM reached an AUROC of 0.777 and
+the GRU 0.765, which is the level of the Workshop~1 tree models with only 90 days of input. A behaviour
+forecaster with the same encoder predicted the next 7 days of each customer. It was good at events
+(payment during the week, AP 0.90) and weak at amounts. Its checkpoints
+(\code{w2/artifacts/sherlock_w2_v6_manual/}, subfolders \code{gru/checkpoints} and \code{lstm/checkpoints}) are the source weights of our
+transfer.
+
+\paragraph{W3 --- reinforcement learning.} Retention was formulated as an MDP with four actions
+(reactivate a dormant listener, send content, manual renewal nudge, do nothing). The reward was the
+reduction of churn probability predicted by the W1/W2 models. PPO obtained the highest mean return
+(+0.0445) and churn reduction (+0.0476), ahead of DQN (+0.0301), a greedy heuristic (+0.0245) and a random
+policy (+0.0171).
+
+\paragraph{W4 --- autoencoders.} An AE and a VAE were trained on non-churners only, and the
+reconstruction error was used as a churn score. On the manual segment, anomaly detection was weak
+(AUROC 0.615--0.649) because churners are not rare there (41\%). A linear probe on the latent code reached
+0.768, showing that the representation keeps the signal even when the reconstruction error does not.
+
+\paragraph{W5 --- generative adversarial networks.} TimeGAN~\cite{yoon2019} and a Wasserstein TimeGAN
+with gradient penalty and a temporal convolutional critic (WTimeGAN-TCN) were trained per class to
+generate synthetic 90-day customer sequences. The Wasserstein version reduced the Fréchet distance by a
+factor of 4.0 for churners and 3.2 for non-churners. However, adding synthetic churners to the training
+set did not improve the W2 classifiers: changes in AUROC between $-0.009$ and $+0.004$. Training on
+synthetic data only (TSTR) reached 0.703 AUROC with the GRU, against 0.770 with real data.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main results of Workshops 2--5 in the KKBox domain (manual renewal segment, March test cohort).}
+\label{tab:w2w5}
+\begin{tabularx}{\textwidth}{llYc}
+\toprule
+\textbf{Workshop} & \textbf{Model} & \textbf{Metric} & \textbf{Value} \\
+\midrule
+W2 & LSTM, calendar classifier & AUROC / AP & 0.777 / 0.719 \\
+W2 & GRU, calendar classifier & AUROC / AP & 0.765 / 0.701 \\
+W2 & GRU, per-customer classifier (cycle-aligned) & AUROC & 0.785 \\
+W2 & LSTM forecaster & AP of ``pays during the next week'' & 0.90 \\
+W3 & PPO retention agent & Mean return / churn reduction & +0.0445 / +0.0476 \\
+W4 & VAE reconstruction + KL & AUROC (anomaly score) & 0.649 \\
+W4 & Linear probe on AE latent code & AUROC & 0.768 \\
+W5 & WTimeGAN-TCN & Fréchet reduction vs.\ TimeGAN & 4.0$\times$ / 3.2$\times$ \\
+W5 & GRU trained on synthetic only (TSTR) & AUROC & 0.703 \\
+W5 & GRU with +100\% synthetic churners & $\Delta$AUROC vs.\ real only & $\approx 0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three facts from these workshops drive the design of Workshop~6. First, sequence models matched but
+did not beat aggregated features, which suggests that the limit lies in the information in the data.
+Second, unsupervised scores were weaker than supervised ones when the positive class is not rare.
+Third, generated data did not help a classifier that already has enough real examples. ICU mortality
+is a good test of these facts, because the positive class is much rarer (14\% instead of 41\%) and the
+time series are much sparser.

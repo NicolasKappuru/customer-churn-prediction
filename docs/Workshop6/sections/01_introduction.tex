@@ -1,0 +1,98 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{The original domain: subscription churn}
+
+Customer churn is the event in which a customer stops using a service. In Workshops~1--5 we studied
+churn in the KKBox dataset of the WSDM 2017 Cup~\cite{kkbox2017}. KKBox is a music streaming company
+that sells subscriptions of 30 days or more. A customer is labelled as a churner if no new valid
+subscription follows the expiry of the current one within 30 days. Each customer is described by three
+sources: demographic data (\code{members}), the payment history (\code{transactions}) and daily
+listening logs (\code{user_logs}). Our analysis showed that 86.9\% of the customers renew automatically
+and almost never churn (2.1\%). For this reason, from Workshop~1 onwards all models were trained and
+evaluated on the \emph{manual renewal segment}, the customers who pay each period by hand, where the
+churn rate is about 41\%.
+
+The five workshops developed a complete toolbox around this problem:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{W1 --- supervised baselines:} 59 aggregated features (recency, frequency and amount of
+          listening and payments) with logistic regression, random forest and XGBoost tuned with
+          Optuna~\cite{akiba2019,chen2016}.
+    \item \textbf{W2 --- deep sequence models:} LSTM and GRU networks~\cite{hochreiter1997,cho2014} that
+          read the 90 daily steps (14 channels), plus a behaviour \emph{forecaster} that predicts the
+          next week of each customer.
+    \item \textbf{W3 --- reinforcement learning:} a retention Markov decision process solved with DQN and
+          PPO~\cite{sutton2018}.
+    \item \textbf{W4 --- autoencoders:} AE and VAE~\cite{kingma2014} trained on non-churners, with churn
+          detected as an anomaly.
+    \item \textbf{W5 --- generative models:} TimeGAN and a Wasserstein TimeGAN with a temporal
+          convolutional critic~\cite{yoon2019,gulrajani2017} to generate synthetic customer sequences.
+\end{itemize}
+
+\subsection{Why medical AI, and why this medical problem}
+
+Healthcare is one of the most valuable and most demanding fields for machine learning. Models that
+estimate the risk of deterioration can help clinicians prioritise attention, plan resources and talk
+with families. However, a wrong prediction can harm a patient, the data are sensitive, and the
+software is regulated as a medical device~\cite{esteva2019,kelly2019}. The Workshop~6 statement asks
+us to take our churn techniques into this environment and to judge whether they would be safe,
+interpretable and clinically meaningful.
+
+The statement suggests medical imaging datasets. Our techniques, however, were designed for
+\emph{sequential tabular data}: entities with an irregular history of events, static descriptors and a
+rare binary outcome. Copying CNN-style imaging pipelines would not test whether \emph{our} methods
+transfer. We therefore chose a medical problem with the same shape as churn:
+\textbf{in-hospital mortality of ICU patients} from the PhysioNet/Computing in Cardiology Challenge
+2012~\cite{silva2012,goldberger2000}. Table~\ref{tab:analogy} shows the correspondence. An ICU stay is
+a ``customer'', the first 48 hours are the ``observation window'', and in-hospital death is the
+``churn'' event. Death is also an exit from the system, and it is detected from the trajectory of
+signals before it happens.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Correspondence between the original domain and the medical domain.}
+\label{tab:analogy}
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{Element} & \textbf{KKBox churn (W1--W5)} & \textbf{ICU mortality (W6)} \\
+\midrule
+Entity & Subscriber (\code{msno}) & ICU stay (\code{RecordID}) \\
+Observation window & 90 days before the cutoff & First 48 hours after ICU admission \\
+Time step & Day & Hour \\
+Channels & 14 (listening and payment) & 112 (34 series $\times$ value/mask/recency + 10 static) \\
+Outcome & Churn (41\% in the manual segment) & In-hospital death (14.2\%) \\
+Recency / frequency & Days since last listening or payment; active days & Hours since last measurement; number of measurements \\
+Rule-based baseline & Expect every customer to pay on the expiry day & Clinical severity scores SAPS-I and SOFA \\
+Main risk of error & Lost revenue, wasted retention offers & Missed deterioration or unnecessary alarms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Questions and contributions}
+
+The report answers the three central questions of the workshop:
+\begin{enumerate}[noitemsep]
+    \item \emph{How do our techniques transfer to a medical application?} We separate methodological,
+          architectural and weight transfer, and we test each one with controlled ablations
+          (Sections~\ref{sec:transfer} and~\ref{sec:ablations}).
+    \item \emph{Can we explain the decisions to clinicians?} We use TreeSHAP and Integrated Gradients,
+          compare the explanations with the variables of the SAPS-I score and analyse 15 test cases
+          (Section~\ref{sec:interpretability}).
+    \item \emph{What must be solved before clinical deployment?} We evaluate clinical metrics at
+          operating points chosen in advance, calibration, decision curves and fairness, and we write a
+          deployment assessment (Sections~\ref{sec:evaluation} and~\ref{sec:deployment}).
+\end{enumerate}
+
+All the code is in \code{workshops/w6/} of the repository. There is one script per step, from
+\code{01_prepare_data.py} to \code{07_interpretability.py}, and the modules requested by the statement:
+\begin{itemize}[noitemsep]
+    \item \code{src/transfer.py} (domain transfer strategies),
+    \item \code{src/medical_preprocessing.py} (medical data handling),
+    \item \code{src/medical_metrics.py} (clinical metrics),
+    \item \code{src/interpretability.py} (explanations),
+    \item \code{src/evaluate_medical.py} (comprehensive evaluation).
+\end{itemize}
+Every number in this report is read from the CSV and JSON files that the scripts write in
+\code{workshops/w6/artifacts/}.

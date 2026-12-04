@@ -1,0 +1,36 @@
+\begin{abstract}
+\noindent
+In Workshops 1--5 we built churn models for KKBox, a music streaming service: each customer
+is described by 90 days of listening and payment logs, and the task is to predict whether the
+subscription will be renewed. This report transfers that work to a clinical problem with the same
+structure: predicting the \emph{in-hospital death} of an intensive care unit (ICU) patient from the
+first 48 hours of irregularly sampled vital signs, laboratory results and descriptors. We use the
+public PhysioNet/Computing in Cardiology Challenge 2012 dataset (12{,}000 ICU stays, 14.2\%
+mortality) instead of medical images, because our domain is sequential tabular data. Sets A and B are
+used for development and set C, the official test set of the Challenge, is used once.
+
+The transfer has three layers. \emph{Methodological transfer} reuses the Workshop~1 feature
+engineering (recency, frequency and trend aggregates), tuning and threshold protocol.
+\emph{Architectural transfer} reuses the Workshop~2 GRU/LSTM classifier, the Workshop~4
+autoencoders and the Workshop~5 Wasserstein TimeGAN. \emph{Weight transfer} loads the KKBox
+recurrent weights into the ICU model, either frozen (feature reuse) or fine-tuned, and is compared
+with training from scratch, with a frozen \emph{random} recurrent layer and with in-domain
+self-supervised pretraining.
+
+On test set C the Workshop~1 XGBoost reaches an AUROC of 0.873 [0.860, 0.886] and an AUPRC of
+0.582, against 0.638 for the SAPS-I severity score. It is comparable with published deep models for
+the same data (GRU-D 0.863). The logistic regression reaches an Event~1 score (min(Se, PPV)) of
+0.526, close to the 0.531 of the Challenge winner. After Platt recalibration, XGBoost with class
+weights reaches a Hosmer--Lemeshow statistic of 13.6, against 12.8 for the winner. The KKBox weights
+do \emph{not} transfer: fine-tuning them gives 0.862~$\pm$~0.004 AUROC against 0.857~$\pm$~0.005 from
+scratch (DeLong $p = 0.31$), the same as a frozen random recurrent layer. What transfers is the method
+and the inductive bias, not the learned churn knowledge.
+
+The explanations agree with clinical knowledge: 9 of the 10 series with the most SHAP attribution
+are SAPS-I variables, led by the Glasgow Coma Scale. However, the recurrent model relies mostly on
+the \emph{measurement process}, and the models miss late deaths: sensitivity is 0.75 for deaths
+within two days and 0.35 for deaths after 15--30 days. Risk is also underestimated in patients over
+80. We conclude that the system is a credible research prototype for risk stratification. It is not
+deployable as-is: it would need external validation, prospective monitoring, subgroup recalibration
+and a regulatory submission as Software as a Medical Device.
+\end{abstract}
